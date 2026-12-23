@@ -4,7 +4,17 @@
 // Consent wording is saved with each consent in `sms_consent`, so bump the version
 // whenever the wording changes.
 
-import { AUTOMATIONS, BRAND, OFFER, PET_WASTE_PRICING, POLICIES } from './config';
+import { AUTOMATIONS, BRAND, OFFER, PET_WASTE_PRICING, POLICIES, TEXTS_LIVE } from './config';
+
+// How we reach customers with updates: by text once texts are live (TEXTS_LIVE), by email until then.
+// How the gate photo reaches yard customers: by text, or on their booking page (linked from the receipt email).
+export const GATE_PHOTO = TEXTS_LIVE
+  ? { hero: 'text you a photo of your latched gate', faq: 'we text you a photo of your latched gate after every visit', card: 'You get a text with a photo of your latched gate.' }
+  : { hero: 'photograph your latched gate', faq: 'we photograph your latched gate after every visit — it’s on your booking page, linked from your receipt email', card: 'We photograph your latched gate after every visit — it’s on your booking page, linked from your receipt email.' };
+
+export const REACH = TEXTS_LIVE
+  ? { verb: 'text', past: 'texted', a: 'a text', Cap: 'Text', inbox: 'texts' }
+  : { verb: 'email', past: 'emailed', a: 'an email', Cap: 'Email', inbox: 'email' } as const;
 
 export const CONSENT = {
   // Booking Step 3 (both services). The page adds links to the Privacy Policy and Terms after it.
@@ -97,10 +107,10 @@ export const TEXTS = {
     `New booking ${v.ref}: ${v.summary}, ${v.when}, ${v.area}, ${v.price}. Assign a pro: ${v.link}`,
   ownerUnassigned: (v: { count: number; next: string; link: string }) =>
     `Reminder: ${v.count} booking${v.count === 1 ? '' : 's'} still need${v.count === 1 ? 's' : ''} a pro. The next is ${v.next}. ${v.link}`,
-  ownerCardDeclined: (v: { name: string; amount: string; what: string; texted: boolean; link: string }) =>
-    `Card declined: ${v.name}, ${v.amount} for the ${v.what}.${v.texted ? ' Customer has been texted.' : ' Customer could not be texted.'} ${v.link}`,
+  ownerCardDeclined: (v: { name: string; amount: string; what: string; told: boolean; link: string }) =>
+    `Card declined: ${v.name}, ${v.amount} for the ${v.what}.${v.told ? ` Customer has been ${REACH.past}.` : ` Customer could not be ${REACH.past}.`} ${v.link}`,
   ownerNoAccess: (v: { name: string; date: string; reason: string; link: string }) =>
-    `No access: ${v.name}, ${v.date} (${v.reason}). Customer has been texted. ${v.link}`,
+    `No access: ${v.name}, ${v.date} (${v.reason}). Customer has been ${REACH.past}. ${v.link}`,
   ownerRedo: (v: { kind: 're-clean' | 're-scoop'; name: string; what: string; note: string; link: string }) =>
     `${v.kind === 're-clean' ? 'Re-clean' : 'Re-scoop'} request: ${v.name}, ${v.what}${v.note ? ` — “${v.note}”` : ''}. ${v.link}`,
   ownerLowRating: (v: { name: string; score: number; what: string; link: string }) =>
@@ -167,7 +177,7 @@ export const EMAILS = {
     subject: `You’re booked — ${v.whenShort}`,
     preview: `${v.serviceShort} at ${v.street}. Manage or reschedule anytime.`,
     heading: `You’re booked, ${v.firstName}.`,
-    intro: 'We’ll text you when your team is confirmed, and again the evening before.',
+    intro: `We’ll ${REACH.verb} you when your team is confirmed, and again the evening before.`,
     rows: [
       { label: 'When', value: v.when },
       { label: 'Service', value: v.service },
@@ -188,7 +198,7 @@ export const EMAILS = {
     subject: v.once ? `Yard cleanup booked — ${v.firstShort}` : `Yard service booked — ${v.subjectPlan}, starting ${v.firstShort}`,
     preview: `${v.plan} at ${v.address.split(',')[0]}. Nothing is charged until after each visit.`,
     heading: `Your yard is booked, ${v.firstName}.`,
-    intro: `We’ll text a gate photo after every visit, so you know the gate is latched. Missed a spot? Tell us within ${POLICIES.guaranteeWindow} and we’ll come back to re-scoop, free.`,
+    intro: `${TEXTS_LIVE ? 'We’ll text a gate photo after every visit' : 'After every visit we’ll email you, with a photo of your latched gate on your booking page'}, so you know the gate is latched. Missed a spot? Tell us within ${POLICIES.guaranteeWindow} and we’ll come back to re-scoop, free.`,
     rows: [
       { label: 'Route day', value: v.plan },
       { label: 'Dogs', value: v.dogs },
@@ -219,6 +229,7 @@ export const EMAILS = {
       ? { before: 'Missed a spot? Tell us by ', strong: v.until, after: ' and we’ll come back to re-scoop, free.' }
       : { before: 'Something not right? Tell us by ', strong: v.until, after: ' and we’ll send a team back to re-clean, free.' },
     button: { label: v.isPet ? 'Request a re-scoop' : 'Request a re-clean', url: v.link },
+    ...(v.isPet ? { note: 'Your gate photo from this visit is on your booking page.' } : {}),
     footer: `Receipt ${v.receiptNo} · ${FOOTER}`,
   }),
 
@@ -368,6 +379,100 @@ export const EMAILS = {
     legalLinks: true,
   }),
 
+  // ── Sent by email while texts aren't live (TEXTS_LIVE): the same updates the texts carry ──
+  teamConfirmed: (v: { when: string; freeUntil: string; link: string }): EmailContent => ({
+    subject: `Your team is confirmed for ${v.when}`,
+    preview: `Free changes until ${v.freeUntil}.`,
+    heading: 'Your team is confirmed.',
+    intro: `A ${BRAND.name} pro is booked for your visit. We’ll email you again the evening before.`,
+    rows: [{ label: 'When', value: v.when }, { label: 'Free changes until', value: v.freeUntil }],
+    button: { label: 'Manage booking', url: v.link },
+    note: CHANGE_NOTE,
+    footer: FOOTER,
+    legalLinks: true,
+  }),
+
+  eveningBefore: (v: { window: string; link: string }): EmailContent => ({
+    subject: `Reminder: your clean is tomorrow, ${v.window}`,
+    preview: 'Please secure pets and have access ready.',
+    heading: 'Your clean is tomorrow.',
+    intro: `Your team arrives ${v.window}. Please secure pets and have access ready. Questions? Call or text us at ${BRAND.phone}.`,
+    button: { label: 'Manage booking', url: v.link },
+    footer: FOOTER,
+    legalLinks: true,
+  }),
+
+  onTheWay: (v: { eta: string }): EmailContent => ({
+    subject: `Your team is on the way — arriving by ${v.eta}`,
+    preview: `Your team should arrive by ${v.eta}.`,
+    heading: 'Your team is on the way.',
+    intro: `They should arrive by ${v.eta}.`,
+    footer: FOOTER,
+  }),
+
+  cleanupUpgrade: (v: { booked: string; price: string; was: string; link: string }): EmailContent => ({
+    subject: 'Your yard needed more cleanup — approve or skip',
+    preview: `Today’s cleanup is ${v.price} instead of ${v.was}. Nothing is charged until you choose.`,
+    heading: 'Your yard needed more cleanup today.',
+    intro: `It needed more than “${v.booked},” so today’s cleanup is ${v.price} instead of ${v.was}. Nothing is charged until you choose: approve the cleanup, or skip this visit with no fee.`,
+    button: { label: 'Approve or skip', url: v.link },
+    note: 'After this visit you pay your regular per-visit price.',
+    footer: FOOTER,
+    legalLinks: true,
+  }),
+
+  weatherMove: (v: { date: string; link: string }): EmailContent => ({
+    subject: `Storms today — your yard visit moves to ${v.date}`,
+    preview: 'No action needed.',
+    heading: `Your yard visit moves to ${v.date}.`,
+    intro: 'Storms are coming through today, so we’ve moved your visit. No action needed.',
+    button: { label: 'Manage booking', url: v.link },
+    footer: FOOTER,
+  }),
+
+  noAccess: (v: { reason: string; link: string }): EmailContent => ({
+    subject: 'We couldn’t get in today',
+    preview: 'Send us access info and we’ll come back.',
+    heading: 'We couldn’t get in today.',
+    intro: `Our pro couldn’t get in today (${v.reason}). Update your gate code or access notes on your booking page, or call or text us at ${BRAND.phone}, and we’ll arrange another time.`,
+    button: { label: 'Update access info', url: v.link },
+    footer: FOOTER,
+  }),
+
+  manageLink: (v: { link: string }): EmailContent => ({
+    subject: 'Your link to manage your booking',
+    preview: `It works for 7 days. No password needed.`,
+    heading: 'Manage your booking',
+    intro: 'Here’s your secure link to see, reschedule or cancel your visits. It works for 7 days — no password needed.',
+    button: { label: 'Manage booking', url: v.link },
+    note: 'Didn’t ask for this? You can ignore this email.',
+    footer: FOOTER,
+  }),
+
+  paymentFailedReminder: (v: { card: string; date: string; deadline: string; link: string }): EmailContent => ({
+    subject: 'Reminder: please update your card',
+    preview: `We still couldn’t charge ${v.card} for your ${v.date} visit.`,
+    heading: 'We still couldn’t charge your card.',
+    intro: `Please add a new card by ${v.deadline} to keep your plan — after that it pauses.`,
+    rows: [{ label: 'Visit', value: v.date }, { label: 'Card', value: v.card }],
+    button: { label: 'Update card', url: v.link },
+    footer: FOOTER,
+    legalLinks: true,
+  }),
+
+  // An owner text alert, copied to the owner's inbox while texts aren't live.
+  ownerAlert: (v: { body: string; link: string }): EmailContent => {
+    const title = v.body.split(/[:.]/)[0].slice(0, 60);
+    return {
+      subject: `${BRAND.name} alert — ${title}`,
+      preview: v.body.slice(0, 90),
+      heading: title,
+      intro: v.body,
+      button: { label: 'Open dashboard', url: v.link },
+      footer: FOOTER,
+    };
+  },
+
   // To the owner
   ownerNewBooking: (v: { ref: string; summary: string; whenShort: string; rows: { label: string; value: string }[]; link: string }): EmailContent => ({
     subject: `New booking ${v.ref} — ${v.summary}, ${v.whenShort}`,
@@ -404,6 +509,17 @@ export const FIRST_CLEAN_ROW = `First clean (${OFFER.firstCleanPct}% off)`;
 // How a visit is named inside messages ("your Oct 27 yard visit is skipped").
 export const VISIT_WORD = { pet: 'yard visit', clean: 'visit' } as const;
 export const PLAN_NAME = (isPet: boolean, freq: string) => (isPet ? `${freq.toLowerCase()} yard service` : `${freq.toLowerCase()} clean`);
+
+// The "yard needed more cleanup" card on the manage page.
+export const UPGRADE = {
+  heading: 'Your yard needed more cleanup',
+  body: (v: { booked: string; price: string; was: string }) =>
+    `It needed more than “${v.booked},” so this visit’s cleanup is ${v.price} instead of ${v.was}. Nothing is charged until you choose.`,
+  approve: (price: string) => `Approve ${price}`,
+  skip: 'Skip this visit, no fee',
+  approved: 'Approved — we’ll charge the cleanup to your card and email your receipt.',
+  declined: 'No problem — this visit is skipped with no fee. Your regular price applies next time.',
+} as const;
 
 // The private rating card on the manage page (from the rating email).
 export const RATING = {

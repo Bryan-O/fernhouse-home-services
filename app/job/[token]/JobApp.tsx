@@ -6,7 +6,8 @@ import { Check } from '@/components/Icons';
 import { shrinkPhoto, uploadSigned } from '@/components/job/upload';
 import { finishGatePhoto, markDone, sayOnMyWay, startGatePhoto } from './actions';
 import type { JobView } from '@/lib/job';
-import { BRAND } from '@/lib/config';
+import { BRAND, TEXTS_LIVE } from '@/lib/config';
+import { REACH } from '@/lib/messages';
 
 const PILL: Record<JobView['status'], { label: string; cls: string }> = {
   assigned: { label: 'Assigned', cls: 'pill-neutral' },
@@ -84,7 +85,7 @@ export function JobApp({ token, job }: { token: string; job: JobView }) {
             <span className="small" style={{ color: 'var(--ink-2)' }}>
               {done.upgrade
                 ? 'The customer has been asked to approve the cleanup price. '
-                : `The customer has been texted${job.isPet ? ' with your gate photo' : ''}. `}
+                : `The customer has been ${REACH.past}${job.isPet ? (TEXTS_LIVE ? ' with your gate photo' : ' and can see your gate photo') : ''}. `}
               Thanks — your payout for this job shows in your weekly statement.
             </span>
           </div>

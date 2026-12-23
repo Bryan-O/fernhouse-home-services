@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Calendar } from './Calendar';
 import { ChosenStrip, ContinueButton, FieldError, HelpOk, PayButton, ReviewRow, reviewLine } from './parts';
 import { Lock, Pin } from '../Icons';
-import { ARRIVAL_WINDOWS, BOOKING, BRAND, cityForZip, OFFER, POLICIES, ROUTE_DAYS } from '@/lib/config';
+import { ARRIVAL_WINDOWS, BOOKING, BRAND, cityForZip, OFFER, POLICIES, ROUTE_DAYS, TEXTS_LIVE } from '@/lib/config';
 import { CONSENT } from '@/lib/messages';
 import {
   digits,
@@ -320,7 +320,7 @@ export function CleanStep3({ d, set, av, e, errorCount, onBack, onContinue }: St
         <p className="small" style={{ margin: 0, color: 'var(--muted)' }}>No account or password needed.</p>
       </div>
       <ErrorSummary count={errorCount} />
-      <ContactFields d={d} set={set} av={av} e={e} prefix="" phoneHelp="We’ll text your confirmation." emailHelp="For your receipt." />
+      <ContactFields d={d} set={set} av={av} e={e} prefix="" phoneHelp={TEXTS_LIVE ? "We’ll text your confirmation." : "In case we need to reach you."} emailHelp={TEXTS_LIVE ? "For your receipt." : "For your confirmation, updates and receipts."} />
 
       <div className="field">
         <label className="label" htmlFor="access">How will your team get in? <span className="opt-tag">(optional)</span></label>
@@ -363,7 +363,7 @@ export function PetStep3({ d, set, av, e, errorCount, onBack, onContinue }: Step
         <p className="small" style={{ margin: 0, color: 'var(--muted)' }}>No account or password needed.</p>
       </div>
       <ErrorSummary count={errorCount} />
-      <ContactFields d={d} set={set} av={av} e={e} prefix="p" phoneHelp="Gate photos and updates come by text." emailHelp="For your receipts." />
+      <ContactFields d={d} set={set} av={av} e={e} prefix="p" phoneHelp={TEXTS_LIVE ? "Gate photos and updates come by text." : "In case we need to reach you."} emailHelp={TEXTS_LIVE ? "For your receipts." : "For updates, receipts and gate photo links."} />
 
       <div className="field">
         <label className="label" htmlFor="dognames">Your dogs’ names <span className="opt-tag">(optional)</span></label>

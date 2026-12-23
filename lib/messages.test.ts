@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { EMAILS, FIRST_CLEAN_ROW, KEYWORDS, TEXTS } from './messages';
+import { EMAILS, FIRST_CLEAN_ROW, KEYWORDS, REACH, TEXTS } from './messages';
 import { keywordOf } from './keywords';
 import { renderEmail } from './email-html';
 import {
@@ -56,7 +56,7 @@ describe('texts match the design word for word', () => {
       price: `${money(13200)} (first clean)`, link: `fernhouseclean.com${adminBookingPath('FH-26-04817')}`,
     })).toBe(body('OPS', 'New booking'));
     expect(TEXTS.ownerUnassigned({ count: 2, next: `${ownerWhen(TUE, 'morning')} in Marietta`, link: 'fernhouseclean.com/admin' })).toBe(body('OPS', 'Still unassigned'));
-    expect(TEXTS.ownerCardDeclined({ name: shortName('Taylor Morgan'), amount: '$165', what: 'Oct 20 clean', texted: true, link: 'fernhouseclean.com/admin' })).toBe(body('OPS', 'Problem alert'));
+    expect(TEXTS.ownerCardDeclined({ name: shortName('Taylor Morgan'), amount: '$165', what: 'Oct 20 clean', told: true, link: 'fernhouseclean.com/admin' })).toBe(body('OPS', 'Problem alert').replace('has been texted', `has been ${REACH.past}`)); // "emailed" until TEXTS_LIVE
     expect(TEXTS.proJobAssigned({ service: 'Standard clean', date: 'Tue Oct 27', window: '8–11 AM', city: 'Marietta', link: 'fernhouseclean.com/job/k3Pz9' })).toBe(body('OPS', 'Job assigned'));
     expect(TEXTS.proDayOf({ service: 'Standard clean', window: '8–11 AM', street: '482 Maple Ridge Dr', city: 'Marietta', link: 'fernhouseclean.com/job/k3Pz9' })).toBe(body('OPS', 'Day-of reminder'));
     expect(TEXTS.docExpiring({ pro: 'Andre W.', doc: 'insurance certificate', date: 'Nov 14', link: 'fernhouseclean.com/job/docs' })).toBe(body('OPS', 'Document expiring'));

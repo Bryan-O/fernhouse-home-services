@@ -7,6 +7,7 @@ import { PickCleanLink } from '@/components/PickCleanLink';
 import { FinalCta, HowSteps, ServiceAreas, TrustStrip, WhyCard } from '@/components/Sections';
 import { Calendar, Camera, Redo, Shield } from '@/components/Icons';
 import { BRAND, dogsText, PET_WASTE_PRICING, petVisit, POLICIES } from '@/lib/config';
+import { REACH, GATE_PHOTO } from '@/lib/messages';
 
 const P = PET_WASTE_PRICING;
 const G = POLICIES.guaranteeWindow;
@@ -17,11 +18,11 @@ export const metadata: Metadata = {
 };
 
 const FAQS = [
-  ['What day do you come?', 'You pick a preferred weekday when you book, and we scoop on that route day every week. If weather moves a visit, we text you the new day.'],
-  ['Do I need to be home?', 'No. Leave the gate unlocked or share the code, and we text you a photo of your latched gate after every visit.'],
+  ['What day do you come?', `You pick a preferred weekday when you book, and we scoop on that route day every week. If weather moves a visit, we ${REACH.verb} you the new day.`],
+  ['Do I need to be home?', `No. Leave the gate unlocked or share the code, and ${GATE_PHOTO.faq}.`],
   ['What happens to the waste?', 'We bag it and haul it away — nothing is left in your trash bin.'],
-  ['What if my dogs are in the yard?', 'Tell us when you book whether they’re friendly. If not, keep them inside on your route day. If we can’t safely enter, we text you and come back.'],
-  ['What is the initial yard cleanup?', `If waste has built up, the first visit takes longer, so it’s priced by how the yard looks today: nothing extra if it’s kept up weekly, $${P.initialCleanupWithWeekly} if it’s a few weeks behind (with weekly or twice-weekly service), and $${P.initialCleanup} if it’s been a month or more. After that you pay the per-visit price. If the yard needs more than you picked, we text you before charging the higher rate.`],
+  ['What if my dogs are in the yard?', `Tell us when you book whether they’re friendly. If not, keep them inside on your route day. If we can’t safely enter, we ${REACH.verb} you and come back.`],
+  ['What is the initial yard cleanup?', `If waste has built up, the first visit takes longer, so it’s priced by how the yard looks today: nothing extra if it’s kept up weekly, $${P.initialCleanupWithWeekly} if it’s a few weeks behind (with weekly or twice-weekly service), and $${P.initialCleanup} if it’s been a month or more. After that you pay the per-visit price. If the yard needs more than you picked, we ${REACH.verb} you before charging the higher rate.`],
   ['Do you use any chemicals?', 'Only if you add our pet-safe deodorizer or sanitizing treatment. We never apply flea, tick or any pesticide treatments.'],
 ] as const;
 
@@ -41,7 +42,7 @@ export default function PetWastePage() {
           steps={[
             { title: 'Book in 60 seconds', body: 'Pick how often, how many dogs and how the yard looks today. You see your price before you book.' },
             { title: 'We scoop on your day', body: 'We walk the yard in a grid, bag every pile and haul it away. Tools and boots are sanitized between yards.' },
-            { title: 'Gate photo every visit', body: `You get a text with a photo of your latched gate. Missed a spot? Tell us within ${G} and we come back free.` },
+            { title: 'Gate photo every visit', body: `${GATE_PHOTO.card} Missed a spot? Tell us within ${G} and we come back free.` },
           ]}
         />
 
@@ -112,7 +113,7 @@ export default function PetWastePage() {
                 <li><strong style={{ color: 'var(--ink)' }}>A month or more:</strong> ${P.initialCleanup}.</li>
                 <li><strong style={{ color: 'var(--ink)' }}>One-time yard reset:</strong> ${P.oneTime} flat, any condition.</li>
               </ul>
-              <p className="small" style={{ margin: '4px 0 0', color: 'var(--muted)' }}>If your first visit needs more cleanup than you picked, we’ll text you before charging the higher rate.</p>
+              <p className="small" style={{ margin: '4px 0 0', color: 'var(--muted)' }}>If your first visit needs more cleanup than you picked, we’ll {REACH.verb} you before charging the higher rate.</p>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -146,8 +147,8 @@ export default function PetWastePage() {
               <WhyCard icon={<Shield stroke="var(--accent)" />} title="Vetted, bonded and insured pros">
                 Every pro is background-checked before their first visit and carries their own bonding and liability insurance, which we verify before they’re booked.
               </WhyCard>
-              <WhyCard icon={<Calendar stroke="var(--accent)" />} title="Your yard is never skipped">
-                You keep the same route day. If your pro is out, a backup covers your yard.
+              <WhyCard icon={<Calendar stroke="var(--accent)" />} title="Same route day, every week">
+                You keep the same route day. If your pro is out, we send another pro when we can, or move your visit to the next open day and tell you.
               </WhyCard>
               <WhyCard gold icon={<Redo stroke="var(--gold-ink)" />} title="Proof every visit">
                 A photo of your latched gate after every visit. Spot something we missed? Tell us within {G} and we come back free.

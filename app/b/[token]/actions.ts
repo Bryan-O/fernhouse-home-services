@@ -11,7 +11,8 @@ import { ARRIVAL_WINDOWS, AUTOMATIONS, POLICIES, ROUTE_DAYS, type ArrivalWindowI
 import {
   inBackground, notifyLowRating, notifyPlanEnded, notifyPlanPaused, notifyRedoRequested, notifyRouteDayChanged, notifyVisitCancelled, notifyVisitMoved, notifyVisitSkipped,
 } from '@/lib/notify';
-import { RATING } from '@/lib/messages';
+import { RATING, REACH, UPGRADE } from '@/lib/messages';
+import { answerUpgrade } from '@/lib/visit-ops';
 
 // Every action re-checks the manage link and that the visit or plan belongs to its customer.
 // Each change sends its confirmation text or email after the response (lib/notify.ts).
@@ -72,7 +73,7 @@ export async function rescheduleVisit(token: string, visitId: string, date: stri
   if (!r.ok) return fail(r.reason === 'full' ? 'That time just filled up — please pick another.' : r.reason === 'clash' ? 'You already have a visit that day — please pick another.' : 'That visit can’t be moved here.');
   const feeCharged = fee > 0 && stripeConfigured() ? await lateFee(v.id) : false;
   inBackground('visit moved messages', () => notifyVisitMoved(v.id, { date: v.date, window: v.window }, feeCharged ? fee : 0));
-  return { ok: true, toast: `Moved to ${fmtShort(date)}, ${windowShort(window)}. We’ve texted you a confirmation.`, feeCents: fee, feeCharged };
+  return { ok: true, toast: `Moved to ${fmtShort(date)}, ${windowShort(window)}. We’ve ${REACH.past} you a confirmation.`, feeCents: fee, feeCharged };
 }
 
 export async function skipVisit(token: string, visitId: string): Promise<ActionResult> {
@@ -199,9 +200,18 @@ export async function requestRedo(token: string, visitId: string, note: string):
   const kind = v.plan.service === 'pet' ? 'rescoop' : 'reclean';
   const { error } = await createServiceClient().from('service_requests').insert({ visit_id: v.id, kind, note: note.trim().slice(0, 1000) || null });
   if (error) return fail(error.code === '23505' ? 'You’ve already asked about this visit — we’re on it.' : 'We couldn’t send that just now. Please try again.');
-  // The owner is alerted now; the customer is texted when the return visit is set (build step 9).
+  // The owner is alerted now and arranges the return visit with the customer.
   inBackground('redo alert', () => notifyRedoRequested(v.id, note));
-  return { ok: true, toast: kind === 'rescoop' ? 'Got it — we’ll be back to re-scoop, free. We’ll text you when.' : 'Got it — we’ll send a team back to re-clean, free. We’ll text you the time.' };
+  return { ok: true, toast: kind === 'rescoop' ? 'Got it — we’ll be back to re-scoop, free. We’ll be in touch with the time.' : 'Got it — we’ll send a team back to re-clean, free. We’ll be in touch with the time.' };
+}
+
+/** The customer's answer to "your yard needed more cleanup" (also answerable by replying YES / NO to the text). */
+export async function answerYardUpgrade(token: string, visitId: string, yes: boolean): Promise<ActionResult> {
+  const v = await ownedVisit(token, visitId);
+  if (!v || v.status !== 'done') return fail('That visit can’t be changed here.');
+  const r = await answerUpgrade(v.plan.customer_id, yes, v.id);
+  if (!r.handled) return fail(`That question has already been answered. ${CALL}`);
+  return { ok: true, toast: yes ? UPGRADE.approved : UPGRADE.declined };
 }
 
 /** The private 1–5 rating. One per visit; a low score alerts the owner. */

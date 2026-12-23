@@ -7,7 +7,7 @@ import { twilioConfigured, twilioSend, TwilioError, TWILIO_OPTED_OUT } from './t
 import { resendConfigured, resendSend } from './resend';
 import { renderEmail } from './email-html';
 import { EMAILS, FIRST_CLEAN_ROW, PLAN_NAME, TEXTS, VISIT_WORD, type EmailContent } from './messages';
-import { AUTOMATIONS, BRAND, POLICIES, SITE_URL, YARD_CONDITIONS, dogsText, type ArrivalWindowId } from './config';
+import { AUTOMATIONS, BRAND, POLICIES, SITE_URL, TEXTS_LIVE, YARD_CONDITIONS, dogsText, type ArrivalWindowId } from './config';
 import { fmtLong, formatPhone, todayIso } from './booking';
 import {
   adminBookingPath, cardEmail, cardText, clockText, cleanServiceText, dayDate, moneyExact, displayUrl, firstName, freeUntil, money, monthDay,
@@ -17,6 +17,18 @@ import {
 // Every text and email goes through here: it's logged in `messages` first (so the same event
 // never sends twice — `dedupeKey`), consent is checked for texts, then Twilio or Resend sends it.
 // Without keys (local preview) messages are logged as not sent and printed in development.
+
+// The owner's own mobile and inbox for alerts (OWNER_ALERT_MOBILE is private, so it isn't in config).
+const ownerMobile = () => process.env.OWNER_ALERT_MOBILE || null;
+const ownerEmail = () => process.env.OWNER_ALERT_EMAIL || BRAND.email;
+// Owner alerts that already send their own email alongside the text.
+const OWNER_EMAILED = new Set(['ownerNewBooking']);
+
+/** Until texts are live (TEXTS_LIVE), customer updates that only had a text also go by email. */
+export async function emailWhileNoTexts(m: { to: string | null | undefined; customerId: string; template: string; dedupeKey?: string; content: EmailContent }) {
+  if (TEXTS_LIVE) return { sent: false as const, reason: 'not_configured' as const };
+  return sendEmail({ to: m.to, customerId: m.customerId, template: m.template, dedupeKey: m.dedupeKey ? `${m.dedupeKey}:email` : undefined, content: m.content });
+}
 
 export type Audience = 'customer' | 'marketing' | 'pro' | 'owner';
 const CONSENT_KIND = { customer: 'booking', marketing: 'marketing', pro: 'pro_jobs' } as const;
@@ -52,6 +64,13 @@ export async function sendText(m: {
   to: string | null | undefined; body: string; template: string; audience: Audience;
   dedupeKey?: string; customerId?: string | null; proId?: string | null; mediaPath?: string | null;
 }): Promise<SendResult> {
+  // Until texts are live, owner alerts also go to the owner's inbox (new bookings already email).
+  if (m.audience === 'owner' && !TEXTS_LIVE && !OWNER_EMAILED.has(m.template)) {
+    await sendEmail({
+      to: ownerEmail(), template: m.template, dedupeKey: m.dedupeKey ? `${m.dedupeKey}:alert_email` : undefined,
+      content: EMAILS.ownerAlert({ body: m.body, link: `${publicOrigin()}/admin` }),
+    });
+  }
   if (!m.to) return { sent: false, reason: 'no_recipient' };
   const id = await logMessage({
     customer_id: m.customerId ?? null, pro_id: m.proId ?? null, to_address: m.to, channel: 'sms', template: m.template,
@@ -123,9 +142,6 @@ export async function sendEmail(m: {
   }
 }
 
-// The owner's own mobile and inbox for alerts (OWNER_ALERT_MOBILE is private, so it isn't in config).
-const ownerMobile = () => process.env.OWNER_ALERT_MOBILE || null;
-const ownerEmail = () => process.env.OWNER_ALERT_EMAIL || BRAND.email;
 
 /** Run after the response is sent (pages and actions stay fast); immediately outside a request. */
 export function inBackground(label: string, task: () => Promise<unknown>): void {
@@ -261,6 +277,12 @@ export async function notifyBookingConfirmed(planId: string): Promise<void> {
 export async function notifyManageLink(customerId: string, mobile: string): Promise<SendResult> {
   const link = await manageLink(customerId);
   if (process.env.NODE_ENV !== 'production') console.info('[dev] manage link for', mobile, link.url);
+  if (!TEXTS_LIVE) {
+    // Logged against the mobile too, so the per-number hourly limit still counts these.
+    const { data: c } = await createServiceClient().from('customers').select('email').eq('id', customerId).single();
+    await sendText({ to: mobile, customerId, audience: 'customer', template: 'manageLink', body: TEXTS.manageLink(link.text) });
+    return sendEmail({ to: c?.email, customerId, template: 'manageLinkEmail', content: EMAILS.manageLink({ link: link.url }) });
+  }
   return sendText({ to: mobile, customerId, audience: 'customer', template: 'manageLink', body: TEXTS.manageLink(link.text) });
 }
 
@@ -394,18 +416,19 @@ export async function notifyPaymentFailed(paymentId: string): Promise<void> {
     });
     texted = r.sent;
     const deadline = new Date(Date.now() + AUTOMATIONS.cardUpdateDeadlineHours * 3600_000);
-    await sendEmail({
+    const e = await sendEmail({
       to: c.email, customerId: c.id, template: 'cardDeclined', dedupeKey: `${key}:email`,
       content: EMAILS.cardDeclined({
         card: cardEmail(c.card_brand, c.card_last4), date: monthDay(v.date), amount: money(pay.amount_cents),
         deadline: untilText(deadline), link: link.url,
       }),
     });
+    if (!TEXTS_LIVE) texted = e.sent;
   }
   const what = pay.kind === 'late_fee' ? `late fee on ${monthDay(v.date)}` : `${monthDay(v.date)} ${p.service === 'pet' ? VISIT_WORD.pet : 'clean'}`;
   await sendText({
     to: ownerMobile(), audience: 'owner', template: 'ownerCardDeclined', dedupeKey: `${key}:owner_sms`,
-    body: TEXTS.ownerCardDeclined({ name: shortName(c.name), amount: money(pay.amount_cents), what, texted: pay.kind !== 'late_fee' && texted, link: adminLink() }),
+    body: TEXTS.ownerCardDeclined({ name: shortName(c.name), amount: money(pay.amount_cents), what, told: pay.kind !== 'late_fee' && texted, link: adminLink() }),
   });
 }
 
@@ -461,6 +484,10 @@ export async function notifyAssigned(visitId: string, proId: string): Promise<vo
     to: p.customer.mobile, customerId: p.customer.id, audience: 'customer', template: 'teamConfirmed', dedupeKey: `team:${v.id}`,
     body: TEXTS.teamConfirmed({ when: visitWhen(v.date, v.window), freeUntil: freeUntil(v.date, v.window), link: link.text }),
   });
+  await emailWhileNoTexts({
+    to: p.customer.email, customerId: p.customer.id, template: 'teamConfirmed', dedupeKey: `team:${v.id}`,
+    content: EMAILS.teamConfirmed({ when: visitWhen(v.date, v.window), freeUntil: freeUntil(v.date, v.window), link: link.url }),
+  });
 }
 
 export async function notifyOnTheWay(visitId: string, eta: Date): Promise<void> {
@@ -470,6 +497,7 @@ export async function notifyOnTheWay(visitId: string, eta: Date): Promise<void> 
     to: p.customer.mobile, customerId: p.customer.id, audience: 'customer', template: 'onTheWay', dedupeKey: `onway:${visitId}`,
     body: TEXTS.onTheWay({ eta: clockText(eta) }),
   });
+  await emailWhileNoTexts({ to: p.customer.email, customerId: p.customer.id, template: 'onTheWay', dedupeKey: `onway:${visitId}`, content: EMAILS.onTheWay({ eta: clockText(eta) }) });
 }
 
 /** After a visit is done and charged: the "done" text (yards: with the gate photo) and the receipt. */
@@ -508,6 +536,10 @@ export async function notifyUpgradeAsked(visitId: string): Promise<void> {
     to: p.customer.mobile, customerId: p.customer.id, audience: 'customer', template: 'cleanupUpgrade', dedupeKey: `upgrade:${v.id}`,
     body: TEXTS.cleanupUpgrade({ booked, price: money(v.upgrade_cents), was: money(v.price_cents - v.discount_cents) }),
   });
+  await emailWhileNoTexts({
+    to: p.customer.email, customerId: p.customer.id, template: 'cleanupUpgrade', dedupeKey: `upgrade:${v.id}`,
+    content: EMAILS.cleanupUpgrade({ booked, price: money(v.upgrade_cents), was: money(v.price_cents - v.discount_cents), link: (await manageLink(p.customer.id)).url }),
+  });
 }
 
 export async function notifyUpgradeDeclined(visitId: string): Promise<void> {
@@ -530,6 +562,10 @@ export async function notifyNoAccess(visitId: string, reason: string): Promise<v
     to: p.customer.mobile, customerId: p.customer.id, audience: 'customer', template: 'noAccess', dedupeKey: `noaccess:${v.id}:${v.date}`,
     body: TEXTS.noAccess({ reason: reason.trim().slice(0, 60) || 'no access' }),
   });
+  await emailWhileNoTexts({
+    to: p.customer.email, customerId: p.customer.id, template: 'noAccess', dedupeKey: `noaccess:${v.id}:${v.date}`,
+    content: EMAILS.noAccess({ reason: reason.trim().slice(0, 60) || 'no access', link: (await manageLink(p.customer.id)).url }),
+  });
 }
 
 export async function notifyWeatherMove(visitId: string): Promise<void> {
@@ -539,6 +575,10 @@ export async function notifyWeatherMove(visitId: string): Promise<void> {
   await sendText({
     to: p.customer.mobile, customerId: p.customer.id, audience: 'customer', template: 'weatherMove', dedupeKey: `weather:${v.id}:${v.date}`,
     body: TEXTS.weatherMove({ date: dayDate(v.date) }),
+  });
+  await emailWhileNoTexts({
+    to: p.customer.email, customerId: p.customer.id, template: 'weatherMove', dedupeKey: `weather:${v.id}:${v.date}`,
+    content: EMAILS.weatherMove({ date: dayDate(v.date), link: (await manageLink(p.customer.id)).url }),
   });
 }
 

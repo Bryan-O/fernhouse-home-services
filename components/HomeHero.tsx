@@ -19,10 +19,11 @@ import {
   type ServiceTab,
 } from '@/lib/booking-store';
 import { PET_WASTE_PRICING, popularHome } from '@/lib/config';
+import { GATE_PHOTO } from '@/lib/messages';
 
 const HERO_SUB: Record<ServiceTab, string> = {
   clean: 'Atlanta’s easiest way to keep a clean home — vetted, background-checked pros, a re-clean guarantee, and booking that takes less time than reading this page.',
-  pet: 'Weekly dog waste removal for Atlanta homes. We scoop, haul it away, and text you a photo of your latched gate — you never need to be home.',
+  pet: `Weekly dog waste removal for Atlanta homes. We scoop, haul it away, and ${GATE_PHOTO.hero} — you never need to be home.`,
 };
 
 /** Home page hero: copy, photo and the two-tab booking card (Home Cleaning / Pet Waste). */

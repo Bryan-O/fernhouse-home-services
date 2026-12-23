@@ -6,7 +6,7 @@ import { WeatherMove } from '@/components/admin/ProblemForms';
 import { requireOwner } from '@/lib/auth';
 import { loadToday } from '@/lib/ops';
 import { markQuoted, retryCharge } from './ops-actions';
-import { BRAND } from '@/lib/config';
+import { BRAND, TEXTS_LIVE } from '@/lib/config';
 
 export const metadata: Metadata = { title: 'Owner dashboard', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -31,7 +31,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <span className="small" style={{ color: 'var(--muted)', fontWeight: 600 }}>{t.dateLabel}</span>
             <h1 className="display mg-h1">{t.greeting}</h1>
           </div>
-          <span className="small" style={{ color: 'var(--ink-2)' }}>New bookings also text {BRAND.phone} and email you.</span>
+          <span className="small" style={{ color: 'var(--ink-2)' }}>{TEXTS_LIVE ? 'New bookings also text your mobile and email you.' : 'New bookings also email you.'}</span>
         </div>
 
         <ul className="kpis" aria-label="Needs attention">

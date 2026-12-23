@@ -10,6 +10,7 @@ import { Confirmed } from './Confirmed';
 import { BRAND } from '@/lib/config';
 import { stripeConfigured } from '@/lib/stripe';
 import { confirmCheckout, loadConfirmation, type ConfirmResult } from '@/lib/checkout';
+import { REACH } from '@/lib/messages';
 
 export const metadata: Metadata = { title: 'Booking confirmed', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -61,7 +62,7 @@ export default async function ConfirmedPage({ searchParams }: { searchParams: Pr
               <>
                 <h1 className="display h3">We’re confirming your booking</h1>
                 <p className="body" style={{ margin: 0, color: 'var(--ink-2)' }}>
-                  This can take a minute. You’ll get a text as soon as it’s done. Questions? Call <a className="link" href={BRAND.phoneHref}>{BRAND.phone}</a>.
+                  This can take a minute. You’ll get {REACH.a} as soon as it’s done. Questions? Call <a className="link" href={BRAND.phoneHref}>{BRAND.phone}</a>.
                 </p>
               </>
             )}

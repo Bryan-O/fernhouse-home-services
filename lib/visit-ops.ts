@@ -75,10 +75,11 @@ export async function chargeAndNotify(visitId: string): Promise<void> {
 }
 
 /** The customer's YES / NO to the cleanup-upgrade question. Returns the reply to text back, if any. */
-export async function answerUpgrade(customerId: string, yes: boolean): Promise<{ handled: boolean; reply: string | null }> {
+export async function answerUpgrade(customerId: string, yes: boolean, visitId?: string): Promise<{ handled: boolean; reply: string | null }> {
   const db = createServiceClient();
-  const { data: v } = await db.from('visits').select('id, plans!inner(customer_id)')
-    .eq('plans.customer_id', customerId).eq('upgrade_status', 'pending').order('completed_at', { ascending: false }).limit(1).maybeSingle();
+  let q = db.from('visits').select('id, plans!inner(customer_id)').eq('plans.customer_id', customerId).eq('upgrade_status', 'pending');
+  if (visitId) q = q.eq('id', visitId);
+  const { data: v } = await q.order('completed_at', { ascending: false }).limit(1).maybeSingle();
   if (!v) return { handled: false, reply: null };
   const { data: changed } = await db.rpc('answer_upgrade', { p_visit_id: v.id, p_yes: yes });
   if (!changed) return { handled: false, reply: null };

@@ -6,6 +6,7 @@ import { changeTerms, guaranteeOpen } from './policy';
 import { addDays, todayIso } from './booking';
 import {
   ARRIVAL_WINDOWS,
+  YARD_CONDITIONS,
   BOOKING,
   CLEAN_SERVICE_LABEL,
   dogsText,
@@ -77,7 +78,9 @@ export interface PlanView {
   upcoming: VisitView[];
   /** The soonest skipped visit that can still be brought back (no fee, not passed). */
   skipped: VisitView | null;
-  lastDone: { id: string; date: string; completedAt: string; gatePhotoUrl: string | null; canRequest: boolean; requested: boolean; requestUntil: string | null } | null;
+  lastDone: { id: string; date: string; completedAt: string; gatePhotoUrl: string | null; canRequest: boolean; requested: boolean; requestUntil: string | null;
+    /** The yard needed more cleanup than booked: waiting on the customer to approve or skip. */
+    upgrade: { priceCents: number; wasCents: number; booked: string } | null } | null;
   lastCharge: { amountCents: number; date: string; receiptUrl: string | null } | null;
 }
 
@@ -109,9 +112,10 @@ interface PlanRow {
   id: string; ref: string; service: PlanView['service']; frequency: PlanView['frequency']; status: string;
   beds: number | null; baths: number | null; dogs: number | null; route_day: string | null; window: ArrivalWindowId | null;
   price_per_visit_cents: number; pets_note: string | null; requests: string | null; dog_names: string | null; dogs_friendly: boolean | null;
-  cadence_anchor: string | null; created_at: string;
+  cadence_anchor: string | null; created_at: string; yard_condition: string | null;
   address: { street: string; unit: string | null; city: string; zip: string; access_notes: string | null; gate_code: string | null };
   visits: { id: string; date: string; window: ArrivalWindowId | null; status: string; pro_id: string | null; fee_cents: number; completed_at: string | null; gate_photo_url: string | null; occurrence_date: string;
+    upgrade_status: string | null; upgrade_cents: number | null; price_cents: number; discount_cents: number;
     payments: { kind: string; status: string; amount_cents: number; refunded_cents: number; created_at: string; receipt_url: string | null }[];
     // One request per visit (unique), so Supabase returns an object or null here, not a list.
     service_requests: { id: string } | { id: string }[] | null }[];
@@ -128,9 +132,9 @@ export async function loadManage(customerId: string): Promise<ManageView | null>
 
   const { data: rows } = await db
     .from('plans')
-    .select(`id, ref, service, frequency, status, beds, baths, dogs, route_day, window, price_per_visit_cents, pets_note, requests, dog_names, dogs_friendly, cadence_anchor, created_at,
+    .select(`id, ref, service, frequency, status, beds, baths, dogs, route_day, window, price_per_visit_cents, pets_note, requests, dog_names, dogs_friendly, cadence_anchor, created_at, yard_condition,
       address:addresses(street, unit, city, zip, access_notes, gate_code),
-      visits(id, date, window, status, pro_id, fee_cents, completed_at, gate_photo_url, occurrence_date,
+      visits(id, date, window, status, pro_id, fee_cents, completed_at, gate_photo_url, occurrence_date, upgrade_status, upgrade_cents, price_cents, discount_cents,
         payments(kind, status, amount_cents, refunded_cents, created_at, receipt_url), service_requests(id))`)
     .eq('customer_id', customerId)
     .in('status', ['active', 'paused', 'ended'])
@@ -162,7 +166,10 @@ export async function loadManage(customerId: string): Promise<ManageView | null>
         const s = await db.storage.from('gate-photos').createSignedUrl(done.gate_photo_url, 3600);
         photo = s.data?.signedUrl ?? null;
       }
-      lastDone = { id: done.id, date: done.date, completedAt: done.completed_at!, gatePhotoUrl: photo, canRequest: g.open && !requested, requested, requestUntil: g.until?.toISOString() ?? null };
+      lastDone = { id: done.id, date: done.date, completedAt: done.completed_at!, gatePhotoUrl: photo, canRequest: g.open && !requested, requested, requestUntil: g.until?.toISOString() ?? null,
+        upgrade: done.upgrade_status === 'pending' && done.upgrade_cents
+          ? { priceCents: done.upgrade_cents, wasCents: done.price_cents - done.discount_cents, booked: (YARD_CONDITIONS.find((y) => y.id === p.yard_condition) ?? YARD_CONDITIONS[0]).lower }
+          : null };
     }
     const charges = visits.flatMap((v) => v.payments.filter((x) => x.status === 'succeeded').map((x) => ({ ...x, date: x.created_at })))
       .sort((a, b) => b.date.localeCompare(a.date));

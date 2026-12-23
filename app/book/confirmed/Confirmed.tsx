@@ -21,6 +21,7 @@ import {
   standardFor,
   type RouteDayId,
 } from '@/lib/config';
+import { REACH } from '@/lib/messages';
 
 const FREQ_NAME = { one_time: 'One-time', weekly: 'Weekly', biweekly: 'Biweekly', twice_weekly: 'Twice weekly' } as const;
 const dollars = (cents: number) => `$${Math.round(cents / 100)}`;
@@ -96,7 +97,7 @@ export function Confirmed({ v, sessionId }: { v: ConfirmationView; sessionId: st
           </dl>
         </div>
         <Steps items={[
-          'We’ll text you the evening before your first visit.',
+          `We’ll ${REACH.verb} you the evening before your first visit.`,
           'After every visit you get a photo of your latched gate.',
           `Missed a spot? Tell us within ${POLICIES.guaranteeWindow} and we re-scoop free.`,
         ]} />
@@ -172,7 +173,7 @@ export function Confirmed({ v, sessionId }: { v: ConfirmationView; sessionId: st
       )}
 
       <Steps items={[
-        'We’ll text you when your team is confirmed, with their arrival window.',
+        `We’ll ${REACH.verb} you when your team is confirmed, with their arrival window.`,
         'Your team brings all supplies.',
         'After your clean, tell us how it went — if anything’s not right, the re-clean guarantee applies.',
       ]} />

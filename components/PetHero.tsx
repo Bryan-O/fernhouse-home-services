@@ -7,6 +7,7 @@ import { MobileBookBar } from './MobileBookBar';
 import { Paw } from './Icons';
 import { DEFAULT_CLEAN, DEFAULT_PET_STEP1, readPet, writePet, writeServiceTab, type PetStep1 } from '@/lib/booking-store';
 import { PET_WASTE_PRICING } from '@/lib/config';
+import { GATE_PHOTO } from '@/lib/messages';
 
 /** Pet waste page hero: the booking card locked to Pet Waste. */
 export function PetHero() {
@@ -32,7 +33,7 @@ export function PetHero() {
           <span className="small kicker"><Paw size={16} stroke="var(--accent)" />Pet Waste Removal</span>
           <h1 id="pet-hero-h" className="display h1" style={{ maxWidth: 560 }}>Your yard, scooped weekly. You never touch it.</h1>
           <p className="body" style={{ margin: 0, color: 'var(--ink-2)', maxWidth: '65ch' }}>
-            Weekly dog waste removal for Atlanta homes. We scoop, haul it away, and text you a photo of your latched gate — you never need to be home.
+            Weekly dog waste removal for Atlanta homes. We scoop, haul it away, and {GATE_PHOTO.hero} — you never need to be home.
           </p>
           <HeroActions />
           <HeroChips items={['No contracts', 'Background-checked & insured', 'Gate photo every visit', 'Re-scoop guarantee']} />

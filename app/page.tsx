@@ -18,6 +18,7 @@ import {
   PRICING,
   type CleanService,
 } from '@/lib/config';
+import { REACH, GATE_PHOTO } from '@/lib/messages';
 
 export const metadata: Metadata = {
   title: { absolute: `${BRAND.name} — House Cleaning in Atlanta, GA | Book Online in 60 Seconds` },
@@ -32,11 +33,11 @@ const FAQS = [
   ['What if I’m not happy with the clean?', `Tell us within ${G} and we’ll re-clean the area free. That’s our guarantee.`],
   ['Do I need to be home?', 'No. Most customers give access instructions at booking — a key, a code, or a garage — and come home to a clean house.'],
   ['What about pets and supplies?', 'Pets are welcome — just note them when you book so your team is prepared. Your team brings all supplies and equipment.'],
-  ['What day does pet waste removal happen?', 'You pick a preferred weekday when you book, and we scoop on that route day every week. If weather moves a visit, we text you the new day.'],
-  ['Do I need to be home for pet waste removal?', 'No. Leave the gate unlocked or share the code, and we text you a photo of your latched gate after every visit.'],
+  ['What day does pet waste removal happen?', `You pick a preferred weekday when you book, and we scoop on that route day every week. If weather moves a visit, we ${REACH.verb} you the new day.`],
+  ['Do I need to be home for pet waste removal?', `No. Leave the gate unlocked or share the code, and ${GATE_PHOTO.faq}.`],
   ['What happens to the dog waste?', 'We bag it and haul it away — nothing is left in your trash bin.'],
-  ['What if my dogs are in the yard?', 'Tell us when you book whether they’re friendly. If not, keep them inside on your route day. If we can’t safely enter, we text you and come back.'],
-  ['Can I get the same cleaner every time?', 'You can request it and we’ll do our best. We rotate teams when needed so your slot is always covered — that’s how we guarantee your clean never gets cancelled.'],
+  ['What if my dogs are in the yard?', `Tell us when you book whether they’re friendly. If not, keep them inside on your route day. If we can’t safely enter, we ${REACH.verb} you and come back.`],
+  ['Can I get the same cleaner every time?', 'You can request it and we’ll do our best. If your usual pro is out, we look for another pro to cover your slot; if no one’s free, we tell you right away and move your visit with no fee.'],
   ['How do recurring plans work?', 'Pick weekly or biweekly. We book your standing slot, remind you before each visit, and you can pause or cancel anytime from your confirmation link — no contracts, no phone call needed.'],
   ['What is the cancellation policy?', CANCELLATION_POLICY],
 ] as const;
@@ -134,8 +135,8 @@ export default function HomePage() {
               <WhyCard filled icon={<Shield stroke="var(--accent)" />} title="A team that’s vetted, bonded and insured">
                 Every pro is background-checked before their first job and carries their own bonding and liability insurance, which we verify before they’re booked.
               </WhyCard>
-              <WhyCard filled icon={<Team stroke="var(--accent)" />} title="Your clean never gets cancelled">
-                If your pro is sick, a backup from our team covers your slot. Hiring solo, one illness means no clean.
+              <WhyCard filled icon={<Team stroke="var(--accent)" />} title="If your pro is out, we sort it">
+                If your pro is sick, we look for another pro to cover your slot. If no one’s free, we tell you right away and move your visit, with no fee.
               </WhyCard>
               <WhyCard filled gold icon={<Redo stroke="var(--gold-ink)" />} title="Not right? We re-clean it">
                 Tell us within {G} and we come back to re-clean the area, free.

@@ -58,7 +58,7 @@ function DocCard({ token, doc, onSaved }: { token: string; doc: DocsView['docs']
       if (!(await uploadSigned('pro-documents', u.path, u.uploadToken, file))) throw new Error('The file couldn’t be uploaded. Please try again.');
       const r = await saveDoc(token, doc.kind, u.path, expires);
       if (!r.ok) throw new Error(r.error);
-      setMsg({ ok: true, text: `Uploaded. ${BRAND.name} will check it and text you if anything’s missing.` });
+      setMsg({ ok: true, text: `Uploaded. ${BRAND.name} will check it and let you know if anything’s missing.` });
       setFile(null);
       setInputKey((k) => k + 1);
       onSaved();

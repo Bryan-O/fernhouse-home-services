@@ -55,8 +55,8 @@ export default function TermsPage() {
       <ul>
         <li>We visit on your chosen route day and check the whole yard. Waste is bagged and hauled away.</li>
         <li>Each visit is charged to your card on file after it’s done. If waste has built up, your first visit is an initial yard cleanup, priced by the yard condition you pick when you book; after that you pay the per-visit price.</li>
-        <li><strong>Yard condition:</strong> we rely on the condition you pick. If your yard needs more cleanup than you picked, we’ll text you before your first visit is charged at the higher rate, and you can cancel instead without a fee.</li>
-        <li>Please give us gate access — a code, a note, or an unlocked gate. If we can’t get in or a dog makes the yard unsafe to enter, we’ll text you and arrange another time; a missed visit due to no access is charged as a late cancellation.</li>
+        <li><strong>Yard condition:</strong> we rely on the condition you pick. If your yard needs more cleanup than you picked, we’ll contact you before your first visit is charged at the higher rate, and you can cancel instead without a fee.</li>
+        <li>Please give us gate access — a code, a note, or an unlocked gate. If we can’t get in or a dog makes the yard unsafe to enter, we’ll contact you and arrange another time; a missed visit due to no access is charged as a late cancellation.</li>
         <li><strong>Re-scoop guarantee:</strong> if we missed something, tell us within {G} hours of your visit and we’ll come back free.</li>
         <li>We don’t offer flea, tick or any pesticide treatments.</li>
       </ul>
@@ -73,7 +73,7 @@ export default function TermsPage() {
       <p>Every pro we send carries their own bond and liability insurance, which we verify before they’re booked. If something is damaged during a visit, tell us within {LEGAL.damageReportHours} hours with photos. We’ll handle the claim with you and the pro’s insurer, and work to get it repaired, replaced or reimbursed. We aren’t responsible for normal wear, pre-existing damage, or items that were improperly installed or secured.</p>
 
       <h2 id="t-solicit">Hiring your team directly</h2>
-      <p>Our guarantees, backup coverage and insurance apply only to cleanings booked through {BRAND.name}. During your service and for {LEGAL.directHireMonths} months after your last visit, you agree not to hire any member of a team {BRAND.name} sends to your home for cleaning outside of {BRAND.name}. If you do, a ${LEGAL.directHireFee.toLocaleString('en-US')} placement fee applies.</p>
+      <p>Our guarantees and insurance apply only to cleanings booked through {BRAND.name}. During your service and for {LEGAL.directHireMonths} months after your last visit, you agree not to hire any member of a team {BRAND.name} sends to your home for cleaning outside of {BRAND.name}. If you do, a ${LEGAL.directHireFee.toLocaleString('en-US')} placement fee applies.</p>
 
       <h2 id="t-legal">Liability and governing law</h2>
       <p>To the extent the law allows, {BRAND.name}’s total liability for any claim related to a cleaning is limited to the amount you paid for that cleaning, except for damage covered under the section above. These terms are governed by the laws of the State of {LEGAL.governingState}.</p>

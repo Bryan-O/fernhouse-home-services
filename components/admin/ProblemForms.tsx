@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { noAccess, weatherMove } from '@/app/admin/ops-actions';
 import { addDays, todayIso, weekday } from '@/lib/booking';
 import { POLICIES } from '@/lib/config';
+import { REACH } from '@/lib/messages';
 
 const REASONS = ['gate locked', 'no one home', 'dog loose in the yard', 'lockbox code didn’t work'];
 
@@ -19,7 +20,7 @@ export function NoAccessForm({ visitId, isPet, label }: { visitId: string; isPet
     <section className="mg-card" aria-labelledby="na-h">
       <h2 className="display h3" id="na-h">Couldn’t get in?</h2>
       <p className="small" style={{ margin: 0, color: 'var(--ink-2)' }}>
-        For the {label} visit. We text the customer to reply with access info{isPet ? ', and the yard visit moves to tomorrow.' : '. The visit is marked “couldn’t get in”.'}
+        For the {label} visit. We {REACH.verb} the customer to send access info{isPet ? ', and the yard visit moves to tomorrow.' : '. The visit is marked “couldn’t get in”.'}
       </p>
       <div className="field">
         <label className="label" htmlFor="na-reason">Reason (goes in the text)</label>
@@ -69,7 +70,7 @@ export function WeatherMove({ count }: { count: number }) {
             const r = await weatherMove(to).catch(() => ({ ok: false as const, error: 'Something went wrong.' }));
             setMsg(r.ok ? { ok: true, text: r.message } : { ok: false, text: r.error });
             router.refresh();
-          })}>Move and text customers</button>
+          })}>Move and {REACH.verb} customers</button>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setOpen(false); setMsg(null); }}>Close</button>
       </div>
     </div>

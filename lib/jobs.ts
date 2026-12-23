@@ -6,8 +6,8 @@ import { confirmCheckout } from './checkout';
 import { EMAILS, PLAN_NAME, TEXTS, VISIT_WORD } from './messages';
 import { AUTOMATIONS, BOOKING, type ArrivalWindowId } from './config';
 import { addDays, todayIso } from './booking';
-import { atlantaParts, cardText, cleanServiceText, displayUrl, money, monthDay, ownerWhen, petFreqLabel, shortName, untilText, windowShort } from './format';
-import { manageLink, publicOrigin, sendEmail, sendText } from './notify';
+import { atlantaParts, cardEmail, cardText, cleanServiceText, displayUrl, money, monthDay, ownerWhen, petFreqLabel, shortName, untilText, windowShort } from './format';
+import { emailWhileNoTexts, manageLink, publicOrigin, sendEmail, sendText } from './notify';
 import { createProLink } from './pro-links';
 
 // Scheduled jobs (/api/cron, called every hour). Each job decides from the Atlanta
@@ -77,9 +77,9 @@ export const eveningReminders: Job = async (now) => {
   if (atlantaParts(now).hour < AUTOMATIONS.eveningBeforeReminderHour) return { skipped: 'before 6 PM' };
   const tomorrow = addDays(todayIso(now), 1);
   const { data: visits } = await createServiceClient().from('visits')
-    .select('id, date, window, plan:plans!inner(service, customer:customers(id, mobile))')
+    .select('id, date, window, plan:plans!inner(service, customer:customers(id, mobile, email))')
     .eq('date', tomorrow).in('status', ['scheduled', 'confirmed']).not('window', 'is', null)
-    .returns<{ id: string; date: string; window: ArrivalWindowId; plan: { service: string; customer: { id: string; mobile: string } } }[]>();
+    .returns<{ id: string; date: string; window: ArrivalWindowId; plan: { service: string; customer: { id: string; mobile: string; email: string } } }[]>();
   let sent = 0;
   for (const v of visits ?? []) {
     if (v.plan.service === 'pet') continue;
@@ -87,7 +87,11 @@ export const eveningReminders: Job = async (now) => {
       to: v.plan.customer.mobile, customerId: v.plan.customer.id, audience: 'customer', template: 'eveningBefore',
       dedupeKey: `evening:${v.id}:${v.date}`, body: TEXTS.eveningBefore({ window: windowShort(v.window) }),
     });
-    if (r.sent) sent++;
+    const e = await emailWhileNoTexts({
+      to: v.plan.customer.email, customerId: v.plan.customer.id, template: 'eveningBefore', dedupeKey: `evening:${v.id}:${v.date}`,
+      content: EMAILS.eveningBefore({ window: windowShort(v.window), link: (await manageLink(v.plan.customer.id)).url }),
+    });
+    if (r.sent || e.sent) sent++;
   }
   return { visits: visits?.length ?? 0, sent };
 };
@@ -145,7 +149,11 @@ export const followUpDeclines: Job = async (now) => {
         to: c.mobile, customerId: c.id, audience: 'customer', template: 'paymentFailedReminder', dedupeKey: `payfail-reminder:${f.payment_id}`,
         body: TEXTS.paymentFailedReminder({ card: cardText(c.card_brand, c.card_last4), date: monthDay(v.date), deadline: untilText(deadline, now), link: link.text }),
       });
-      if (r.sent) reminded++;
+      const e = await emailWhileNoTexts({
+        to: c.email, customerId: c.id, template: 'paymentFailedReminder', dedupeKey: `payfail-reminder:${f.payment_id}`,
+        content: EMAILS.paymentFailedReminder({ card: cardEmail(c.card_brand, c.card_last4), date: monthDay(v.date), deadline: untilText(deadline, now), link: link.url }),
+      });
+      if (r.sent || e.sent) reminded++;
     }
 
     if (now >= deadline && !f.dunning_paused_at) {

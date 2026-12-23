@@ -8,6 +8,7 @@ import {
   cancelPlan,
   cancelVisit,
   changeRouteDay,
+  answerYardUpgrade,
   requestRedo,
   rescheduleVisit,
   setPlanPaused,
@@ -19,7 +20,7 @@ import {
   type ActionResult,
 } from './actions';
 import type { ManageView, PlanView, RatingPrompt, VisitView } from '@/lib/manage';
-import { RATING } from '@/lib/messages';
+import { RATING, UPGRADE } from '@/lib/messages';
 import {
   addDays,
   fmtLong,
@@ -152,7 +153,7 @@ export function ManageApp({ token, data, av, rating, cardUpdated }: { token: str
           <h1 className="display mg-h1">Visit cancelled</h1>
           <p className="body" style={{ margin: 0, color: 'var(--ink-2)' }}>
             Your {fmtLong(cancelled.date)} visit is cancelled.{' '}
-            {cancelled.feeCents > 0 ? `A ${dollars(cancelled.feeCents)} late fee was charged to ${card} — we’ve texted and emailed a receipt.` : 'There’s no fee.'}
+            {cancelled.feeCents > 0 ? `A ${dollars(cancelled.feeCents)} late fee was charged to ${card} — we’ve emailed a receipt.` : 'There’s no fee.'}
             {cancelled.refundedCents > 0 ? ` We’ve refunded ${dollars(cancelled.refundedCents)} to ${card}.` : ''}
           </p>
         </div>
@@ -270,7 +271,7 @@ function RedoCard({ token, plan, pending, run }: OverviewProps) {
           <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => run(() => requestRedo(token, d.id, note))} style={{ alignSelf: 'flex-start' }}>Request a {word}</button>
         </>
       ) : d?.requested ? (
-        <p className="small" style={{ margin: 0, fontWeight: 600, color: 'var(--accent)' }}>We’ve got your request for {fmtShort(d.date)} — we’ll text you the time.</p>
+        <p className="small" style={{ margin: 0, fontWeight: 600, color: 'var(--accent)' }}>We’ve got your request for {fmtShort(d.date)} — we’ll be in touch with the time.</p>
       ) : (
         <p className="small" style={{ margin: 0, color: 'var(--muted)' }}>You can ask from here for {POLICIES.guaranteeWindow} after each visit, or text us anytime.</p>
       )}
@@ -474,6 +475,18 @@ function PetOverview(props: OverviewProps) {
         {plan.lastDone && (
           <section className="mg-card" aria-labelledby={`plast-h-${plan.id}`}>
             <SectionHead id={`plast-h-${plan.id}`} title={`Last visit · ${fmtShort(plan.lastDone.date)}`} action={<span className="pill" style={pill('ok')}>Done {doneTime(plan.lastDone.completedAt)}</span>} />
+            {plan.lastDone.upgrade && (
+              <div role="group" aria-labelledby={`pup-h-${plan.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 16, borderRadius: 12, background: 'var(--accent-soft)' }}>
+                <span id={`pup-h-${plan.id}`} style={{ fontWeight: 700 }}>{UPGRADE.heading}</span>
+                <p className="small" style={{ margin: 0, color: 'var(--ink-2)' }}>
+                  {UPGRADE.body({ booked: plan.lastDone.upgrade.booked, price: dollars(plan.lastDone.upgrade.priceCents), was: dollars(plan.lastDone.upgrade.wasCents) })}
+                </p>
+                <div className="mg-actions">
+                  <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => run(() => answerYardUpgrade(token, plan.lastDone!.id, true))}>{UPGRADE.approve(dollars(plan.lastDone.upgrade.priceCents))}</button>
+                  <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => run(() => answerYardUpgrade(token, plan.lastDone!.id, false))}>{UPGRADE.skip}</button>
+                </div>
+              </div>
+            )}
             {plan.lastDone.gatePhotoUrl ? (
               // Plain <img>: a short-lived signed URL from private storage.
               <img src={plan.lastDone.gatePhotoUrl} alt="Your latched gate after the visit" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 12 }} />
@@ -487,7 +500,7 @@ function PetOverview(props: OverviewProps) {
                   <button type="button" className="btn btn-secondary btn-sm" disabled={pending} onClick={() => run(() => requestRedo(token, plan.lastDone!.id, ''))}>Request a re-scoop</button>
                 </>
               ) : plan.lastDone.requested ? (
-                <span className="small" style={{ fontWeight: 600, color: 'var(--accent)' }}>Re-scoop requested — we’ll text you when.</span>
+                <span className="small" style={{ fontWeight: 600, color: 'var(--accent)' }}>Re-scoop requested — we’ll be in touch with the time.</span>
               ) : null}
             </div>
           </section>

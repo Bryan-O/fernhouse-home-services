@@ -5,7 +5,7 @@ import { Lock, Pin, Redo, Shield, Team } from './Icons';
 export function TrustStrip({ guarantee }: { guarantee: string }) {
   const items: [React.ReactNode, string][] = [
     [<Shield key="s" stroke="var(--accent)" style={{ flex: 'none' }} />, 'Vetted, bonded & insured'],
-    [<Team key="t" stroke="var(--accent)" style={{ flex: 'none' }} />, 'Backup team, never cancelled'],
+    [<Team key="t" stroke="var(--accent)" style={{ flex: 'none' }} />, 'Sick-day backup plan'],
     [<Redo key="r" stroke="var(--gold)" style={{ flex: 'none' }} />, guarantee],
     [<Lock key="l" stroke="var(--accent)" style={{ flex: 'none' }} />, 'Secure online payment'],
   ];

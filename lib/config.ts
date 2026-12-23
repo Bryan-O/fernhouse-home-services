@@ -304,6 +304,12 @@ export const PRO_PAY = {
 
 // ───────── Links, reminders and automations ─────────
 
+// Whether customer texts are switched on. Until Twilio is upgraded and registered, texts
+// don't reach customers, so the site says "email" and every automatic customer text is
+// also sent as an email (owner text alerts go to the owner's inbox). Set to true once
+// texts are delivering; the site then goes back to promising texts.
+export const TEXTS_LIVE = false;
+
 export const LINKS = {
   manageLinkDays: 7, // /b/[token] signed link expiry; re-sent on request
   jobLinkHoursAfterVisit: 24, // /job/[token] expires 24h after the visit
