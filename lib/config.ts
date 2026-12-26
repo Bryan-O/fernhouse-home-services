@@ -325,9 +325,10 @@ export const PRO_PAY = {
 } as const;
 
 // What the "Work with Fernhouse" page (/work-with-us) tells cleaners who want to join.
-// TODO (owner): confirm you'll pay weekly before sharing the page.
+// Pros are paid per job: as soon as the job is marked done and the customer's charge has
+// succeeded (first cleans are paid at booking; recurring cleans are charged that morning).
 export const PRO_JOIN = {
-  payCadence: 'weekly', // "Paid weekly", for jobs finished Monday to Sunday
+  payWhen: 'as soon as the job is complete and the customer’s payment has gone through',
   minAge: 18,
 } as const;
 

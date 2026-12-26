@@ -42,7 +42,7 @@ const NEED = [
 const FAQS = [
   ['Do I work for Fernhouse?', `No — you stay independent. You decide which jobs to take, when you work and how you clean. ${BRAND.name} finds the customer, books the visit and takes payment.`],
   ['How much will I earn?', 'Pay depends on the size of the home and the type of clean. You see the pay for each job before you say yes, and you can turn down any job.'],
-  ['When do I get paid?', `${PRO_JOIN.payCadence === 'weekly' ? 'Weekly' : PRO_JOIN.payCadence}, for every job you finish that week (Monday to Sunday). Customers pay ${BRAND.name} online, so you never chase a payment.`],
+  ['When do I get paid?', `${PRO_JOIN.payWhen.charAt(0).toUpperCase()}${PRO_JOIN.payWhen.slice(1)} — no waiting for a weekly or monthly payday. Customers pay ${BRAND.name} by card, so you never chase a payment.`],
   ['Will customers see my name or my social media?', `No. Customers book ${BRAND.name}, so your name, photos and profiles aren’t shown on our site. You get only what you need for each job — the address and access notes unlock at ${LINKS.jobAccessUnlockHour} AM on the day.`],
   ['Can I keep my own clients?', `Yes. Your own clients are yours. Customers who book through ${BRAND.name} keep booking and paying through ${BRAND.name}, so please don’t take them on directly.`],
   ['What if I need to cancel a job?', `Tell us at least 24 hours ahead so we can find another pro or move the visit with the customer.`],
@@ -86,8 +86,8 @@ export default function WorkWithUsPage() {
               <WhyCard filled icon={<Sparkle stroke="var(--accent)" />} title="Customers without the marketing">
                 We find the customers and book them online, so you spend your time cleaning, not posting, quoting or messaging.
               </WhyCard>
-              <WhyCard filled icon={<Lock stroke="var(--accent)" />} title={`Paid ${PRO_JOIN.payCadence}, never chasing`}>
-                Customers pay {BRAND.name} by card when they book or on the day of the visit. You get paid for every job you finish.
+              <WhyCard filled icon={<Lock stroke="var(--accent)" />} title="Paid as soon as the job’s done">
+                You’re paid {PRO_JOIN.payWhen}. Customers pay {BRAND.name} by card, so you never chase a payment.
               </WhyCard>
               <WhyCard filled icon={<Calendar stroke="var(--accent)" />} title="Your schedule, your areas">
                 Take the jobs that suit you and turn down the rest. Tell us which neighborhoods and suburbs you want to work in.
