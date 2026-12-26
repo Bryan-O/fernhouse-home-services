@@ -7,7 +7,7 @@ import { ChevronDown, MenuIcon, PhoneIcon } from './Icons';
 import { BRAND, type CleanService, SERVICES } from '@/lib/config';
 import { pickClean } from '@/lib/booking-store';
 
-type Variant = 'home' | 'pet' | 'legal' | 'minimal';
+type Variant = 'home' | 'pet' | 'legal' | 'minimal' | 'work';
 
 const CLEAN_ITEMS: { service: CleanService; label: string; sub: string }[] = [
   { service: 'standard', label: 'Residential Cleaning', sub: 'Recurring upkeep, weekly or biweekly' },
@@ -90,8 +90,9 @@ export function SiteHeader({ variant }: { variant: Variant }) {
   };
   const hoverable = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
 
-  if (variant === 'minimal' || variant === 'legal') {
-    const minimal = variant === 'minimal';
+  // 'work' (the page for cleaners who want to join): the slim header without the customer "Book now" button.
+  if (variant === 'minimal' || variant === 'legal' || variant === 'work') {
+    const minimal = variant === 'minimal' || variant === 'work';
     return (
       <header style={{ position: minimal ? 'static' : 'sticky', top: 0, zIndex: 20, background: minimal ? 'var(--surface)' : 'var(--header-bg)', borderBottom: '1px solid var(--line)' }}>
         <div className="wrap hdr-row">
@@ -108,7 +109,7 @@ export function SiteHeader({ variant }: { variant: Variant }) {
           )}
           <div className="hdr-actions">
             <CallButton />
-            <Link className="btn btn-primary btn-sm hdr-book" href={minimal ? '/#booking' : '/book'}>Book now</Link>
+            {variant !== 'work' && <Link className="btn btn-primary btn-sm hdr-book" href={minimal ? '/#booking' : '/book'}>Book now</Link>}
           </div>
         </div>
       </header>

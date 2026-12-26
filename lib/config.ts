@@ -324,6 +324,13 @@ export const PRO_PAY = {
   pctOfVisit: 60,
 } as const;
 
+// What the "Work with Fernhouse" page (/work-with-us) tells cleaners who want to join.
+// TODO (owner): confirm you'll pay weekly before sharing the page.
+export const PRO_JOIN = {
+  payCadence: 'weekly', // "Paid weekly", for jobs finished Monday to Sunday
+  minAge: 18,
+} as const;
+
 // ───────── Links, reminders and automations ─────────
 
 // Whether customer texts are switched on. Until Twilio is upgraded and registered, texts
@@ -391,7 +398,7 @@ export const TRACKING = {
   attributionDays: 30, // an ad click or UTM link counts for bookings within 30 days (last click wins)
   // Only these public pages load Google Analytics and the Meta Pixel. Manage links, pro job
   // links and the owner dashboard never do: their addresses hold private tokens.
-  pages: ['/', '/pet-waste-removal', '/book', '/book/confirmed', '/manage', '/privacy', '/terms'],
+  pages: ['/', '/pet-waste-removal', '/book', '/book/confirmed', '/manage', '/privacy', '/terms', '/work-with-us'],
   // The confirmation page's address holds the Stripe session, so the Pixel stays off there;
   // Meta gets the Purchase from our server (Conversions API) instead.
   noPixelPages: ['/book/confirmed'],
