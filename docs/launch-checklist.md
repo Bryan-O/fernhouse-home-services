@@ -6,9 +6,15 @@ Environment Variables), never into code or chat. `.env.example` lists each one.
 ## 1. Business decisions (no code)
 
 - [ ] Legal entity: an LLC with an EIN, or sole proprietor. This decides the text-message registration type.
-- [ ] Georgia attorney review of the Terms and Privacy Policy (`app/terms`, `app/privacy`; values in `lib/config.ts` → `LEGAL`).
+- [ ] Illinois attorney review of the Terms and Privacy Policy (`app/terms`, `app/privacy`; values in `lib/config.ts` → `LEGAL`).
 - [ ] Ask an insurance agent whether Fernhouse itself needs general liability cover.
-- [ ] Confirm the 41 service ZIPs (`lib/config.ts` → `SERVICE_ZIPS`) and the "next size up" pricing rule (`lookupHome`).
+- [ ] Confirm the 74 Chicago-area service ZIPs (`lib/config.ts` → `SERVICE_ZIPS`) and the "next size up" pricing rule (`lookupHome`).
+- [ ] Moving to Illinois: register the business in Illinois (LLC with the Secretary of State, or an
+  assumed name with the county clerk), check whether Chicago and each suburb need a business license,
+  and confirm with an accountant that no sales tax applies to residential cleaning.
+- [ ] Get a Chicago-area phone number and swap it into `BRAND.phone` (`lib/config.ts`).
+- [ ] Run `supabase/migrations/20261226000013_chicago_time.sql` once in the hosted Supabase SQL Editor
+  (moves the database's "today" to Chicago time).
 - [x] Yard photo for the home page’s pet card and the pet waste page (`public/img/yard.webp`, from Unsplash).
 - [ ] Recruit the first pros for each area, and check their insurance, bond and background check (Pros tab).
 
@@ -58,29 +64,25 @@ Environment Variables), never into code or chat. `.env.example` lists each one.
 - [ ] Home-screen install for the owner dashboard and pro job pages: a web app manifest and app icon,
   so `/admin` and `/job/...` open full-screen from a phone's home screen. No offline mode or push
   notifications (bookings need a live connection, and texts already do the notifying).
-- [ ] Expanding across Georgia (Savannah, Augusta, Macon, Athens, Columbus…). Simpler than another
-  state: the whole state is on Eastern time, Georgia's no-sales-tax rule and the Georgia-law Terms
-  already apply, and pros already pick the cities they cover.
-  - Site: add the new ZIPs and cities (`lib/config.ts` → `SERVICE_AREAS`, `SERVICE_ZIPS`; 41 metro
-    Atlanta ZIPs today) and change the "Atlanta and surrounding suburbs" wording, ideally with a page
-    per city.
-  - Capacity per region: one shared calendar today, so a Savannah booking would use up an Atlanta
+- [ ] Bring back pet waste removal (built, switched off for the Chicago launch): set
+  `SERVICES.petWaste = true` in `lib/config.ts`. Its page, booking option, menu links, FAQs and Terms
+  section all come back. Winter snow will mean more weather moves than in Atlanta.
+- [ ] Expanding across Illinois (Naperville, Aurora, Joliet, Rockford, Springfield…). The whole state
+  is on Central time and the Illinois-law Terms already apply.
+  - Site: add the new ZIPs and cities (`lib/config.ts` → `SERVICE_AREAS`, `SERVICE_ZIPS`; 74 Chicago-area
+    ZIPs today) and change the "Chicago and nearby suburbs" wording, ideally with a page per city.
+  - Capacity per region: one shared calendar today, so a Rockford booking would use up a Chicago
     slot. Give capacity, blocked days and bookings a region, and filter the dashboard by it.
-  - Prices per region only if smaller cities should cost less (one price list today).
-  - Owner side: city or county business licenses in each new area, insurance that covers the whole
-    state, and vetted pros recruited there before opening bookings.
-  - Rough effort: ZIPs and wording about half a day; per-region capacity about 1–2 days; per-region
-    prices about a day more.
-- [ ] Expanding to another state. Prove Atlanta first; then, for each new city:
-  - Site: its ZIPs and cities (`lib/config.ts` → `SERVICE_AREAS`, `SERVICE_ZIPS`), its own wording and
-    ideally its own page (the pages say "Atlanta" today).
-  - Capacity per city: today there is one shared calendar for the whole business, so a second city
-    would use up Atlanta's slots.
-  - Time zone per city: dates, arrival windows, the 24-hour rule and the hourly jobs all run on
-    Atlanta (Eastern) time. Eastern-time cities work as is.
-  - Prices per city if they differ (one price list today), and sales tax per state: Georgia doesn't
-    tax these services (`SALES_TAX_PCT = 0`), some states do.
+  - Prices per region only if other cities should cost less (one price list today).
+  - Owner side: business licenses in each new city, insurance that covers the whole state, and vetted
+    pros recruited there before opening bookings.
+- [ ] Expanding to another state. Prove Chicago first; then, for each new city:
+  - Site: its ZIPs and cities, its own wording and ideally its own page (the pages say "Chicago" today).
+  - Capacity per city: one shared calendar today, so a second city would use up Chicago's slots.
+  - Time zone per city: everything runs on Chicago (Central) time (`TIMEZONE` in `lib/config.ts` and
+    `local_today()` in the database). Central-time cities work as is.
+  - Prices per city if they differ, and sales tax per state (some states tax cleaning services).
   - Owner side: register to do business there, local licenses, an attorney review of the Terms and
-    Privacy Policy (they say Georgia law), contractor rules in that state, insurance that covers it.
-  - Rough effort: an Eastern-time city at the same prices is about a day; a different time zone or
+    Privacy Policy (they say Illinois law), contractor rules in that state, insurance that covers it.
+  - Rough effort: a Central-time city at the same prices is about a day; a different time zone or
     prices means making the whole system multi-city (several days).

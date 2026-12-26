@@ -26,7 +26,7 @@ begin
     'date', dt, 'window', case when svc = 'pet' then null else 'morning' end,
     'price_per_visit_cents', 16500, 'first_visit_cents', 16500, 'discount_cents', 0,
     'customer', jsonb_build_object('name', 'Job Test', 'mobile', mobile, 'email', 'j@example.com'),
-    'address', jsonb_build_object('street', mobile || ' Job St', 'city', 'Marietta', 'zip', '30062', 'access_notes', 'v1:secret', 'gate_code', 'v1:gate')))->>'plan_id')::uuid;
+    'address', jsonb_build_object('street', mobile || ' Job St', 'city', 'Evanston', 'zip', '60201', 'access_notes', 'v1:secret', 'gate_code', 'v1:gate')))->>'plan_id')::uuid;
   perform confirm_booking(id, case when prepaid then jsonb_build_object('payment_intent', 'pi_' || id, 'amount_cents', 16500) else '{}'::jsonb end);
   return id;
 end $$;

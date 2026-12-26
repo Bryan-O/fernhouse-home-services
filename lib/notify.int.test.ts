@@ -43,7 +43,7 @@ async function yardWithPendingUpgrade() {
         p: {
           idempotency_key: randomUUID(), service: 'pet', frequency: 'weekly', dogs: 1, yard_condition: 'kept', route_day: day,
           date: addDays(todayIso(), 2 + week * 7), price_per_visit_cents: 2000, first_visit_cents: 2000, discount_cents: 0,
-          customer: { name: 'Robin Yard', mobile: phone, email }, address: { street: `${phone} Yard St`, city: 'Atlanta', zip: '30303' },
+          customer: { name: 'Robin Yard', mobile: phone, email }, address: { street: `${phone} Yard St`, city: 'Chicago', zip: '60614' },
           consents: [{ kind: 'booking', version: 'test', text: 'test' }],
         },
       });

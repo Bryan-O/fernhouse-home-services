@@ -37,11 +37,11 @@ const hourText = (h: number, m = 0) => `${h % 12 === 0 ? 12 : h % 12}${m ? `:${S
 /** "Mon 8 AM" — the last free-change time for a cleaning visit, or "Mon 8 PM" for a yard visit. */
 export function freeUntil(iso: string, w: ArrivalWindowId | string | null): string {
   const t = changeTerms({ date: iso, window: (w as ArrivalWindowId) ?? null });
-  const atl = atlantaParts(t.deadline);
+  const atl = localParts(t.deadline);
   return `${DAY_NAMES[weekday(atl.iso)].slice(0, 3)} ${hourText(atl.hour, atl.minute)}`;
 }
 
-export function atlantaParts(d: Date): { iso: string; hour: number; minute: number } {
+export function localParts(d: Date): { iso: string; hour: number; minute: number } {
   const p = new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, hourCycle: 'h23', hour: 'numeric', minute: 'numeric' }).formatToParts(d);
   const get = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
   return { iso: todayIso(d), hour: get('hour'), minute: get('minute') };
@@ -49,7 +49,7 @@ export function atlantaParts(d: Date): { iso: string; hour: number; minute: numb
 
 /** "11 AM tomorrow" / "11:42 AM tomorrow" / "Wed 9 AM" — when a guarantee window closes, seen from `now`. */
 export function untilText(until: Date, now: Date = new Date()): string {
-  const a = atlantaParts(until);
+  const a = localParts(until);
   const t = hourText(a.hour, a.minute);
   const today = todayIso(now);
   if (a.iso === today) return `${t} today`;
@@ -59,7 +59,7 @@ export function untilText(until: Date, now: Date = new Date()): string {
 
 /** "9:40 AM" */
 export const clockText = (d: Date) => {
-  const a = atlantaParts(d);
+  const a = localParts(d);
   return hourText(a.hour, a.minute);
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PetHero } from '@/components/PetHero';
@@ -6,14 +7,14 @@ import { Faq } from '@/components/Faq';
 import { PickCleanLink } from '@/components/PickCleanLink';
 import { FinalCta, HowSteps, ServiceAreas, TrustStrip, WhyCard } from '@/components/Sections';
 import { Calendar, Camera, Redo, Shield } from '@/components/Icons';
-import { BRAND, dogsText, PET_WASTE_PRICING, petVisit, POLICIES } from '@/lib/config';
+import { BRAND, dogsText, PET_WASTE_PRICING, petVisit, POLICIES, SERVICES } from '@/lib/config';
 import { REACH, GATE_PHOTO } from '@/lib/messages';
 
 const P = PET_WASTE_PRICING;
 const G = POLICIES.guaranteeWindow;
 
 export const metadata: Metadata = {
-  title: 'Pet Waste Removal in Atlanta, GA',
+  title: `Pet Waste Removal in ${BRAND.region}`,
   description: `Weekly dog waste removal in ${BRAND.areaLine} from $${P.weekly1Dog} a visit. Gate photo after every visit, no contracts.`,
 };
 
@@ -29,6 +30,7 @@ const FAQS = [
 const DOGS = Array.from({ length: P.maxDogs }, (_, i) => i + 1);
 
 export default function PetWastePage() {
+  if (!SERVICES.petWaste) notFound(); // not offered right now (lib/config.ts SERVICES)
   return (
     <div className="page">
       <a className="skip-link" href="#booking">Skip to booking</a>

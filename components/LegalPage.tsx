@@ -12,7 +12,7 @@ export function LegalPage({ title, updated, toc, children }: {
     <div className="page" style={{ background: 'var(--paper)' }}>
       <a className="skip-link" href="#doc">Skip to content</a>
       <SiteHeader variant="legal" />
-      {/* TODO (owner): have a Georgia attorney review both documents before launch. */}
+      {/* TODO (owner): have an Illinois attorney review both documents before launch. */}
       <main className="wrap" style={{ paddingTop: 56, paddingBottom: 80 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 40, maxWidth: 720 }}>
           <h1 className="display" style={{ fontSize: 40, lineHeight: '48px' }}>{title}</h1>

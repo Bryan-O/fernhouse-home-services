@@ -1,4 +1,4 @@
-// "Add to calendar" files (.ics). Times are Atlanta wall-clock times.
+// "Add to calendar" files (.ics). Times are local (Chicago) wall-clock times.
 
 import { BRAND, TIMEZONE } from './config';
 import { addDays } from './booking';

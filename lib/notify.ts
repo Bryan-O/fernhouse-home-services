@@ -7,7 +7,7 @@ import { twilioConfigured, twilioSend, TwilioError, TWILIO_OPTED_OUT } from './t
 import { resendConfigured, resendSend } from './resend';
 import { renderEmail } from './email-html';
 import { EMAILS, FIRST_CLEAN_ROW, PLAN_NAME, TEXTS, VISIT_WORD, type EmailContent } from './messages';
-import { AUTOMATIONS, BRAND, POLICIES, SITE_URL, TEXTS_LIVE, YARD_CONDITIONS, dogsText, type ArrivalWindowId } from './config';
+import { AUTOMATIONS, BRAND, POLICIES, SERVICES, SITE_URL, TEXTS_LIVE, YARD_CONDITIONS, dogsText, type ArrivalWindowId } from './config';
 import { fmtLong, formatPhone, todayIso } from './booking';
 import {
   adminBookingPath, cardEmail, cardText, clockText, cleanServiceText, dayDate, moneyExact, displayUrl, firstName, freeUntil, money, monthDay,
@@ -183,7 +183,7 @@ async function loadPlan(planId: string): Promise<PlanForMessage | null> {
   return data;
 }
 
-const addressLine = (a: PlanForMessage['address']) => `${a.street}${a.unit ? `, ${a.unit}` : ''}, ${a.city}, GA ${a.zip}`;
+const addressLine = (a: PlanForMessage['address']) => `${a.street}${a.unit ? `, ${a.unit}` : ''}, ${a.city}, ${BRAND.state} ${a.zip}`;
 const card = (p: PlanForMessage) => cardText(p.customer.card_brand, p.customer.card_last4);
 const nextOpen = (p: PlanForMessage, after?: string) =>
   p.visits.find((v) => ['scheduled', 'confirmed'].includes(v.status) && v.date >= todayIso() && (!after || v.date > after)) ?? null;
@@ -353,7 +353,7 @@ export async function notifyVisitCancelled(visitId: string, o: { feeCents: numbe
     to: c.email, customerId: c.id, template: 'cancelled', dedupeKey: `cancel:${v.id}:email`,
     content: EMAILS.cancelled({
       date: monthDay(v.date), fee: fee?.amount, card: cardEmail(c.card_brand, c.card_last4), refund: refund?.amount,
-      next: next ? visitWhen(next.date, next.window) : undefined, rebook: `${publicOrigin()}${p.service === 'pet' ? '/pet-waste-removal' : '/book'}`,
+      next: next ? visitWhen(next.date, next.window) : undefined, rebook: `${publicOrigin()}${p.service === 'pet' && SERVICES.petWaste ? '/pet-waste-removal' : '/book'}`,
     }),
   });
 }
@@ -379,7 +379,7 @@ export async function notifyPlanEnded(planId: string): Promise<void> {
   const plan = planName(p);
   await sendEmail({
     to: c.email, customerId: c.id, template: 'planEnded', dedupeKey: `ended:${p.id}`,
-    content: EMAILS.planEnded({ plan, kept: kept ? fmtLong(kept.date) : undefined, rebook: `${publicOrigin()}${p.service === 'pet' ? '/pet-waste-removal' : '/book'}` }),
+    content: EMAILS.planEnded({ plan, kept: kept ? fmtLong(kept.date) : undefined, rebook: `${publicOrigin()}${p.service === 'pet' && SERVICES.petWaste ? '/pet-waste-removal' : '/book'}` }),
   });
 }
 

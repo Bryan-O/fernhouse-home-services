@@ -1,10 +1,10 @@
 # Scheduled jobs
 
-A free GitHub Actions schedule (`.github/workflows/hourly-jobs.yml`) calls `/api/cron` once an hour. Each run checks the Atlanta time
+A free GitHub Actions schedule (`.github/workflows/hourly-jobs.yml`) calls `/api/cron` once an hour. Each run checks the Chicago time
 and does whatever is due. Every job is safe to run twice: charges use Stripe idempotency keys
 and messages use send-once keys. If a run is missed, the next one catches up.
 
-| Job | When (Atlanta time) | What it does |
+| Job | When (Chicago time) | What it does |
 | --- | --- | --- |
 | `extendSchedules` | every run | Keeps each recurring plan's visits filled in 60 days ahead |
 | `releaseStaleBookings` | every run | Releases bookings whose checkout never finished after 2 hours. If Stripe says the booking was paid, it confirms it instead |

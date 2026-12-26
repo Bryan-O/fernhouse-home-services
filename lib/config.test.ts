@@ -73,9 +73,11 @@ describe('pet waste prices', () => {
 });
 
 describe('service area and capacity', () => {
-  it('covers 41 ZIP codes', () => {
-    expect(Object.keys(SERVICE_ZIPS)).toHaveLength(41);
-    expect(cityForZip('30062')).toBe('Marietta');
+  it('covers Chicago and nearby suburbs', () => {
+    expect(Object.keys(SERVICE_ZIPS)).toHaveLength(74);
+    expect(cityForZip('60614')).toBe('Chicago');
+    expect(cityForZip('60201')).toBe('Evanston');
+    expect(cityForZip('30062')).toBeNull(); // Atlanta is no longer served
     expect(cityForZip('90210')).toBeNull();
   });
 

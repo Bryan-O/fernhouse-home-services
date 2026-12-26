@@ -6,11 +6,11 @@ import { confirmCheckout } from './checkout';
 import { EMAILS, PLAN_NAME, TEXTS, VISIT_WORD } from './messages';
 import { AUTOMATIONS, BOOKING, type ArrivalWindowId } from './config';
 import { addDays, todayIso } from './booking';
-import { atlantaParts, cardEmail, cardText, cleanServiceText, displayUrl, money, monthDay, ownerWhen, petFreqLabel, shortName, untilText, windowShort } from './format';
+import { localParts, cardEmail, cardText, cleanServiceText, displayUrl, money, monthDay, ownerWhen, petFreqLabel, shortName, untilText, windowShort } from './format';
 import { emailWhileNoTexts, manageLink, publicOrigin, sendEmail, sendText } from './notify';
 import { createProLink } from './pro-links';
 
-// Scheduled jobs (/api/cron, called every hour). Each job decides from the Atlanta
+// Scheduled jobs (/api/cron, called every hour). Each job decides from the local (Chicago)
 // clock whether it's due, and is safe to run again: charges use Stripe idempotency keys and
 // messages use send-once keys. A missed hour is caught up on the next run.
 
@@ -58,7 +58,7 @@ export const releaseStaleBookings: Job = async (now) => {
 
 /** Recurring cleans are charged to the saved card on the morning of the visit. */
 export const chargeRecurringCleans: Job = async (now) => {
-  if (atlantaParts(now).hour < AUTOMATIONS.recurringChargeHour) return { skipped: 'before charge hour' };
+  if (localParts(now).hour < AUTOMATIONS.recurringChargeHour) return { skipped: 'before charge hour' };
   if (!stripeConfigured()) return { skipped: 'stripe not configured' };
   const { data: due, error } = await createServiceClient().rpc('clean_charges_due', { p_today: todayIso(now), p_limit: 50 });
   if (error) throw new Error(`clean_charges_due: ${error.message}`);
@@ -74,7 +74,7 @@ export const chargeRecurringCleans: Job = async (now) => {
 
 /** 6 PM the day before a clean: the evening-before reminder. */
 export const eveningReminders: Job = async (now) => {
-  if (atlantaParts(now).hour < AUTOMATIONS.eveningBeforeReminderHour) return { skipped: 'before 6 PM' };
+  if (localParts(now).hour < AUTOMATIONS.eveningBeforeReminderHour) return { skipped: 'before 6 PM' };
   const tomorrow = addDays(todayIso(now), 1);
   const { data: visits } = await createServiceClient().from('visits')
     .select('id, date, window, plan:plans!inner(service, customer:customers(id, mobile, email))')
@@ -118,7 +118,7 @@ export const unassignedReminders: Job = async (now) => {
     await db.from('plans').update({ unassigned_reminded_at: now.toISOString() }).in('id', due12);
   }
   // Every morning at 8.
-  if (atlantaParts(now).hour >= AUTOMATIONS.unassignedDailyReminderHour) {
+  if (localParts(now).hour >= AUTOMATIONS.unassignedDailyReminderHour) {
     const r = await sendText({ to: ownerMobile(), audience: 'owner', template: 'ownerUnassigned', dedupeKey: `unassigned-daily:${today}`, body });
     if (r.sent) sent++;
   }
@@ -180,7 +180,7 @@ export const followUpDeclines: Job = async (now) => {
 
 /** The day after a customer's first visit: one private 1–5 rating email. */
 export const ratingEmails: Job = async (now) => {
-  if (atlantaParts(now).hour < AUTOMATIONS.ratingEmailHour) return { skipped: 'before 10 AM' };
+  if (localParts(now).hour < AUTOMATIONS.ratingEmailHour) return { skipped: 'before 10 AM' };
   const db = createServiceClient();
   const today = todayIso(now);
   const { data: done } = await db.from('visits')
@@ -223,7 +223,7 @@ export const cleanUp: Job = async (now) => {
 
 /** 6 AM on the visit day: each cleaning pro gets their visit; each yard pro one text for the day's route. */
 export const proDayOfTexts: Job = async (now) => {
-  if (atlantaParts(now).hour < AUTOMATIONS.proDayOfReminderHour) return { skipped: 'before 6 AM' };
+  if (localParts(now).hour < AUTOMATIONS.proDayOfReminderHour) return { skipped: 'before 6 AM' };
   const today = todayIso(now);
   const { data: visits } = await createServiceClient().from('visits')
     .select('id, window, pro:pros!inner(id, mobile), plan:plans!inner(service, address:addresses(street, city))')

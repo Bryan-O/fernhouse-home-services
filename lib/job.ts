@@ -3,8 +3,8 @@ import { createServiceClient } from './supabase/admin';
 import { decryptField } from './crypto';
 import { resolveProLink, type ProLink } from './pro-links';
 import { addDays, todayIso } from './booking';
-import { atlantaParts, clockText, cleanServiceText, dayDate, routeFull, windowShort } from './format';
-import { LINKS, PRO_REQUIRED_DOCUMENTS, YARD_CONDITIONS, dogsText, type ArrivalWindowId } from './config';
+import { localParts, clockText, cleanServiceText, dayDate, routeFull, windowShort } from './format';
+import { LINKS, PRO_REQUIRED_DOCUMENTS, YARD_CONDITIONS, dogsText, type ArrivalWindowId, BRAND } from './config';
 
 // What a pro sees on /job/[token]. The full address and access details show only from 6 AM on
 // the visit day until the visit is done; before and after, just the area.
@@ -85,9 +85,9 @@ export async function loadJob(token: string, visitId?: string, now = new Date())
   const isPet = p.service === 'pet';
   const today = todayIso(now);
   const done = v.status === 'done';
-  const unlocked = !done && (v.date < today || (v.date === today && atlantaParts(now).hour >= LINKS.jobAccessUnlockHour));
+  const unlocked = !done && (v.date < today || (v.date === today && localParts(now).hour >= LINKS.jobAccessUnlockHour));
   const a = p.address;
-  const address = `${a.street}${a.unit ? `, ${a.unit}` : ''}, ${a.city}, GA ${a.zip}`;
+  const address = `${a.street}${a.unit ? `, ${a.unit}` : ''}, ${a.city}, ${BRAND.state} ${a.zip}`;
 
   let n = 1;
   if (!isPet) {

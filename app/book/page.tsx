@@ -4,11 +4,11 @@ import { BrandMark } from '@/components/BrandMark';
 import { Lock, PhoneIcon } from '@/components/Icons';
 import { BookingFlow } from '@/components/book/BookingFlow';
 import { SiteFooter } from '@/components/SiteFooter';
-import { BRAND } from '@/lib/config';
+import { BRAND, SERVICES } from '@/lib/config';
 
 export const metadata: Metadata = {
   title: 'Book online',
-  description: `Book house cleaning or pet waste removal with ${BRAND.name} in ${BRAND.areaLine}.`,
+  description: `Book house cleaning${SERVICES.petWaste ? ' or pet waste removal' : ''} with ${BRAND.name} in ${BRAND.areaLine}.`,
   robots: { index: false, follow: true },
 };
 

@@ -1,5 +1,5 @@
 // Integration test for the scheduled jobs against the local Supabase stack, run at chosen
-// Atlanta times. Stripe is a stub; texts and emails are only logged (no Twilio/Resend keys),
+// Chicago times. Stripe is a stub; texts and emails are only logged (no Twilio/Resend keys),
 // so the `messages` table shows exactly what each job would send.
 // Run: npm run test:int (needs `npx supabase start`).
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,7 +39,7 @@ async function weeklyClean(name = 'Avery Stone') {
           idempotency_key: randomUUID(), service: 'standard', frequency: 'weekly', beds: 2, baths: 1, date: addDays(todayIso(), day), window,
           price_per_visit_cents: 11500, first_visit_cents: 11500, discount_cents: 0,
           customer: { name, mobile: phone, email: `${phone.slice(-4)}@example.com` },
-          address: { street: `${phone} Job St`, city: 'Atlanta', zip: '30303' },
+          address: { street: `${phone} Job St`, city: 'Chicago', zip: '60614' },
           consents: [{ kind: 'booking', version: 'test', text: 'test' }],
         },
       });
@@ -64,7 +64,7 @@ describe.skipIf(!RUN)('scheduled jobs', () => {
     process.env.OWNER_ALERT_MOBILE = OWNER;
     db = (await import('./supabase/admin')).createServiceClient();
     jobs = await import('./jobs');
-    at = (await import('./policy')).atlantaTime;
+    at = (await import('./policy')).localTime;
     ({ todayIso, addDays } = await import('./booking'));
   });
   beforeEach(() => { create.mockReset(); retrieve.mockReset(); });
@@ -193,7 +193,7 @@ describe.skipIf(!RUN)('scheduled jobs', () => {
         p: {
           idempotency_key: randomUUID(), service: 'standard', frequency: 'one_time', beds: 2, baths: 1, date: addDays(todayIso(), day), window: 'afternoon',
           price_per_visit_cents: 15000, first_visit_cents: 15000, discount_cents: 0,
-          customer: { name: 'Stale', mobile: phone, email: 's@example.com' }, address: { street: `${phone} Stale St`, city: 'Atlanta', zip: '30303' },
+          customer: { name: 'Stale', mobile: phone, email: 's@example.com' }, address: { street: `${phone} Stale St`, city: 'Chicago', zip: '60614' },
         },
       });
       if ((data as { ok: boolean }).ok) plan = (data as { plan_id: string }).plan_id;

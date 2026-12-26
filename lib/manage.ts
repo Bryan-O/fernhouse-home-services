@@ -13,7 +13,7 @@ import {
   LINKS,
   PET_FREQ_LABEL,
   ROUTE_DAYS,
-  type ArrivalWindowId,
+  type ArrivalWindowId, BRAND
 } from './config';
 
 // ───────── Manage links (/b/[token]) ─────────
@@ -182,7 +182,7 @@ export async function loadManage(customerId: string): Promise<ManageView | null>
       freqPill: isPet ? `${PET_FREQ_LABEL[p.frequency === 'twice_weekly' ? 'twice' : p.frequency === 'biweekly' ? 'biweekly' : p.frequency === 'one_time' ? 'once' : 'weekly']} · ${routeName(p.route_day)}s` : window?.short ?? '',
       pricePerVisitCents: p.price_per_visit_cents,
       chargeLine: isPet ? 'charged after each visit' : p.frequency === 'one_time' ? 'paid at booking' : 'charged the morning of your visit',
-      addressLine: `${p.address.street}${p.address.unit ? `, ${p.address.unit}` : ''}, ${p.address.city}, GA ${p.address.zip}`,
+      addressLine: `${p.address.street}${p.address.unit ? `, ${p.address.unit}` : ''}, ${p.address.city}, ${BRAND.state} ${p.address.zip}`,
       access: decryptField(p.address.access_notes) ?? '',
       gate: decryptField(p.address.gate_code) ?? '',
       petsNote: p.pets_note ?? '', requests: p.requests ?? '', dogNames: p.dog_names ?? '', dogsFriendly: p.dogs_friendly,

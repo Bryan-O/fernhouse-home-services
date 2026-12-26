@@ -1,6 +1,6 @@
 # Fernhouse — instructions for Claude Code
 
-Fernhouse is a house-cleaning and pet-waste-removal booking business in Atlanta, GA. The customer always books and pays Fernhouse; vetted independent pros do the work.
+Fernhouse is a house-cleaning booking business in Chicago, IL and nearby suburbs (moved from Atlanta in December 2026; pet waste removal is built but switched off — `SERVICES.petWaste` in `lib/config.ts`). The customer always books and pays Fernhouse; vetted independent pros do the work.
 
 - **Read `HANDOFF.md` before any work.** It holds the decisions, stack, pricing, routes, data model, messages and build order.
 - The design lives in `design/` — one `.dc.html` file per screen (`design/canvas.json` maps them). Match it screen for screen at phone, tablet and desktop widths.

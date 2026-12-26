@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
-import { BRAND } from '@/lib/config';
+import { BRAND, SERVICES } from '@/lib/config';
 
 type Variant = 'home' | 'pet' | 'legal' | 'minimal';
 
@@ -26,7 +26,7 @@ export function SiteFooter({ variant }: { variant: Variant }) {
       ? [['/#services', 'Services'], ['/#pricing', 'Pricing'], ['/#faq', 'FAQ'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms']]
       : [
           [variant === 'home' ? '#services' : '/#services', 'Home Cleaning'],
-          [variant === 'pet' ? '#top' : '/pet-waste-removal', 'Pet Waste Removal'],
+          ...(SERVICES.petWaste ? [[variant === 'pet' ? '#top' : '/pet-waste-removal', 'Pet Waste Removal'] as [string, string]] : []),
           ['#pricing', 'Pricing'],
           ['#faq', 'FAQ'],
           ['/privacy', 'Privacy Policy'],

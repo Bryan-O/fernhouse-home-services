@@ -4,7 +4,7 @@ import { docStatus } from './job';
 import { payWeekStart, proPayCents, type PayableVisit } from './pay';
 import { addDays, fmtLong, formatPhone, todayIso, weekday } from './booking';
 import {
-  atlantaParts, cleanServiceText, dayDate, money, monthDay, petFreqLabel, routeFull, shortName, untilText, windowShort,
+  localParts, cleanServiceText, dayDate, money, monthDay, petFreqLabel, routeFull, shortName, untilText, windowShort,
 } from './format';
 import {
   ARRIVAL_WINDOWS, AUTOMATIONS, CAPACITY_DEFAULTS, OFFER, PRO_REQUIRED_DOCUMENTS, ROUTE_DAYS, SERVICE_ZIPS, dogsText,
@@ -49,7 +49,7 @@ interface UnassignedRow { visit_id: string; date: string; window: ArrivalWindowI
 export async function loadToday(now = new Date()): Promise<TodayView> {
   const db = createServiceClient();
   const today = todayIso(now);
-  const hour = atlantaParts(now).hour;
+  const hour = localParts(now).hour;
 
   const [un, vis, fails, quotes, docs, wait] = await Promise.all([
     db.rpc('unassigned_visits', { p_today: today, p_days: AUTOMATIONS.unassignedLookaheadDays }),

@@ -1,4 +1,4 @@
-// Booking flow rules shared by the browser and the server: dates in Atlanta time,
+// Booking flow rules shared by the browser and the server: dates in local (Chicago) time,
 // field validation and prices. The server re-runs all of it before saving anything.
 
 import {
@@ -48,7 +48,7 @@ export interface BookingDraft {
   dogsFriendly: boolean;
 }
 
-// ───────── Dates (ISO strings, Atlanta calendar) ─────────
+// ───────── Dates (ISO strings, local calendar) ─────────
 
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -56,7 +56,7 @@ export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'Jun
 const pad = (n: number) => (n < 10 ? '0' : '') + n;
 const parts = (iso: string) => iso.split('-').map(Number) as [number, number, number];
 
-/** Today's date in Atlanta, as YYYY-MM-DD. */
+/** Today’s date in the business time zone, as YYYY-MM-DD. */
 export function todayIso(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }

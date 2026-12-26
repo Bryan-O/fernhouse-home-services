@@ -8,7 +8,7 @@ import {
   adminBookingPath, cardEmail, cardText, dayDate, displayUrl, freeUntil, money, monthDay, ownerWhen, shortName,
   untilText, visitWhen, yardPlanText,
 } from './format';
-import { atlantaTime } from './policy';
+import { localTime } from './policy';
 import { BRAND } from './config';
 
 // The sample texts drawn in design/Messages.dc.html, read straight from the design file. The design
@@ -126,11 +126,11 @@ describe('formatting', () => {
     expect(yardPlanText('biweekly', 'mon')).toBe('Every other Monday');
   });
   it('guarantee deadlines read as "11 AM tomorrow"', () => {
-    const now = atlantaTime(TUE, 15);
-    expect(untilText(atlantaTime('2026-10-28', 11), now)).toBe('11 AM tomorrow');
-    expect(untilText(atlantaTime('2026-10-28', 11, 42), now)).toBe('11:42 AM tomorrow');
-    expect(untilText(atlantaTime(TUE, 18), now)).toBe('6 PM today');
-    expect(untilText(atlantaTime('2026-10-29', 9), now)).toBe('Thu 9 AM');
+    const now = localTime(TUE, 15);
+    expect(untilText(localTime('2026-10-28', 11), now)).toBe('11 AM tomorrow');
+    expect(untilText(localTime('2026-10-28', 11, 42), now)).toBe('11:42 AM tomorrow');
+    expect(untilText(localTime(TUE, 18), now)).toBe('6 PM today');
+    expect(untilText(localTime('2026-10-29', 9), now)).toBe('Thu 9 AM');
   });
   it('drops https:// only on our own domain', () => {
     expect(displayUrl('https://fernhouseclean.com/b/abc')).toBe('fernhouseclean.com/b/abc');
@@ -150,7 +150,7 @@ describe('emails', () => {
     expect(booked.heading).toBe('You’re booked, Jordan.');
     expect(booked.rows!.map((r) => r.label)).toEqual(['When', 'Service', 'Plan', 'First clean (20% off)', 'Address']);
     expect(booked.note).toBe('Free changes until 24 hours before your visit; $50 after that. 24-hour re-clean guarantee. You pay Fernhouse, never anyone directly.');
-    expect(booked.footer).toBe('Fernhouse · Atlanta, GA · (678) 439-6213');
+    expect(booked.footer).toBe('Fernhouse · Chicago, IL · (678) 439-6213');
   });
   it('receipt matches the design', () => {
     const r = EMAILS.receipt({
@@ -160,7 +160,7 @@ describe('emails', () => {
     expect(r.subject).toBe('Receipt — your Oct 27 clean, $165');
     expect(r.preview).toBe('Paid with Visa 4242. Not happy with something? Tell us within 24 hours.');
     expect(`${r.callout!.before}${r.callout!.strong}${r.callout!.after}`).toBe('Something not right? Tell us by 11 AM tomorrow and we’ll send a team back to re-clean, free.');
-    expect(r.footer).toBe('Receipt FH-26-04817-03 · Fernhouse · Atlanta, GA · (678) 439-6213');
+    expect(r.footer).toBe('Receipt FH-26-04817-03 · Fernhouse · Chicago, IL · (678) 439-6213');
   });
   it('subjects match the design list', () => {
     const subjects = design.EMAILS.map((e) => e.subject);

@@ -32,7 +32,7 @@ async function bookedVisit(withCard: boolean): Promise<string> {
           date: new Date(Date.now() + day * 86400000).toISOString().slice(0, 10), window,
           price_per_visit_cents: 11500, first_visit_cents: 11500, discount_cents: 0,
           customer: { name: 'Charge Test', mobile, email: 'c@example.com' },
-          address: { street: `${mobile} Charge St`, city: 'Atlanta', zip: '30303' },
+          address: { street: `${mobile} Charge St`, city: 'Chicago', zip: '60614' },
         },
       });
       booked = data as Booked;

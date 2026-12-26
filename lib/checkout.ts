@@ -239,7 +239,7 @@ export async function loadConfirmation(ref: string): Promise<ConfirmationView | 
     routeDay: p.route_day,
     date: first.date,
     window: p.window,
-    address: `${p.address.street}${p.address.unit ? `, ${p.address.unit}` : ''}, ${p.address.city}, GA ${p.address.zip}`,
+    address: `${p.address.street}${p.address.unit ? `, ${p.address.unit}` : ''}, ${p.address.city}, ${BRAND.state} ${p.address.zip}`,
     pricePerVisitCents: p.price_per_visit_cents,
     firstVisitCents: first.price_cents,
     discountCents: first.discount_cents,

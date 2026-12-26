@@ -6,7 +6,7 @@ import {
 import { DEFAULT_CLEAN, DEFAULT_PET_STEP1 } from './booking-store';
 
 const draft = (patch: Partial<BookingDraft> = {}): BookingDraft => ({
-  svc: 'clean', clean: DEFAULT_CLEAN, pet: DEFAULT_PET_STEP1, zip: '30062', date: '2026-10-27', window: 'morning',
+  svc: 'clean', clean: DEFAULT_CLEAN, pet: DEFAULT_PET_STEP1, zip: '60201', date: '2026-10-27', window: 'morning',
   routeDay: null, address: '482 Maple Ridge Dr', unit: '', name: 'Jordan Ellis', phone: '(404) 555-0187',
   email: 'jordan@example.com', access: '', pets: false, petNote: '', requests: '', smsPromo: false, gate: '',
   dogNames: '', dogsFriendly: true, ...patch,
@@ -21,8 +21,8 @@ const av = (patch: Partial<Availability> = {}): Availability => ({
 });
 
 describe('dates', () => {
-  it('works on Atlanta calendar dates', () => {
-    expect(todayIso(new Date('2026-10-23T03:30:00Z'))).toBe('2026-10-22'); // 11:30 PM in Atlanta
+  it('works on local (Chicago) calendar dates', () => {
+    expect(todayIso(new Date('2026-10-23T03:30:00Z'))).toBe('2026-10-22'); // 10:30 PM in Chicago
     expect(addDays('2026-10-30', 3)).toBe('2026-11-02');
     expect(weekday('2026-10-27')).toBe(2);
     expect(fmtLong('2026-10-27')).toBe('Tuesday, October 27');

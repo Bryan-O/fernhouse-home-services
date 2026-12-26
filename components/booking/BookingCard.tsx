@@ -22,7 +22,7 @@ import {
   standardFor,
   YARD_CONDITIONS,
   type CleanFrequency,
-  type CleanService,
+  type CleanService, SERVICES
 } from '@/lib/config';
 import { CONSENT, QUOTE } from '@/lib/messages';
 import { readAttribution } from '@/lib/attribution';
@@ -345,7 +345,7 @@ export function BookingCard({ tab, onTab, clean, setClean, pet, setPet, locked =
 }) {
   return (
     <div id="booking" className="a-widget booking-card">
-      {!locked && (
+      {!locked && SERVICES.petWaste && (
         <div className="seg2" role="group" aria-label="Choose a service">
           <button type="button" className="opt" aria-pressed={tab === 'clean'} onClick={() => onTab?.('clean')}>Home Cleaning</button>
           <button type="button" className="opt" aria-pressed={tab === 'pet'} onClick={() => onTab?.('pet')}>Pet Waste</button>

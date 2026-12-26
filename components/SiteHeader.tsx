@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { BrandMark } from './BrandMark';
 import { ChevronDown, MenuIcon, PhoneIcon } from './Icons';
-import { BRAND, type CleanService } from '@/lib/config';
+import { BRAND, type CleanService, SERVICES } from '@/lib/config';
 import { pickClean } from '@/lib/booking-store';
 
 type Variant = 'home' | 'pet' | 'legal' | 'minimal';
@@ -68,7 +68,7 @@ export function SiteHeader({ variant }: { variant: Variant }) {
     const at = items.indexOf(document.activeElement as HTMLElement);
     if (at === -1 && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
-    const last = CLEAN_ITEMS.length; // pet waste is the last item
+    const last = CLEAN_ITEMS.length - (SERVICES.petWaste ? 0 : 1); // pet waste is the last item, when offered
     const next = at === -1 ? (e.key === 'ArrowUp' ? last : 0)
       : e.key === 'Home' ? 0 : e.key === 'End' ? last
       : (at + (e.key === 'ArrowDown' ? 1 : -1) + last + 1) % (last + 1);
@@ -145,11 +145,15 @@ export function SiteHeader({ variant }: { variant: Variant }) {
                     <small>{it.sub}</small>
                   </a>
                 ))}
-                <div className="dd-sep" aria-hidden="true" />
-                <Link className="dd-item" href={onPet ? '#top' : '/pet-waste-removal'} aria-current={onPet ? 'page' : undefined}>
-                  Pet Waste Removal
-                  <small>Weekly yard service</small>
-                </Link>
+                {SERVICES.petWaste && (
+                  <>
+                    <div className="dd-sep" aria-hidden="true" />
+                    <Link className="dd-item" href={onPet ? '#top' : '/pet-waste-removal'} aria-current={onPet ? 'page' : undefined}>
+                      Pet Waste Removal
+                      <small>Weekly yard service</small>
+                    </Link>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -212,14 +216,16 @@ export function SiteHeader({ variant }: { variant: Variant }) {
                 {CLEAN_ITEMS.map((it) => (
                   <a key={it.service} className="m-sub" href={cleanHref} onClick={choose(it.service)}>{it.label}</a>
                 ))}
-                <Link
-                  className="m-sub m-sub-sep"
-                  href={onPet ? '#top' : '/pet-waste-removal'}
-                  aria-current={onPet ? 'page' : undefined}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Pet Waste Removal
-                </Link>
+                {SERVICES.petWaste && (
+                  <Link
+                    className="m-sub m-sub-sep"
+                    href={onPet ? '#top' : '/pet-waste-removal'}
+                    aria-current={onPet ? 'page' : undefined}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Pet Waste Removal
+                  </Link>
+                )}
               </div>
             )}
             <a className="m-row" href={localAnchor('pricing')} onClick={() => setMenuOpen(false)}>Pricing</a>

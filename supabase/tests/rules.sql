@@ -15,13 +15,13 @@ end $$;
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'owner@example.com'), ('00000000-0000-0000-0000-00000000000b', 'someone@example.com');
 insert into admin_users values ('00000000-0000-0000-0000-00000000000a');
 insert into customers (id, name, mobile, email) values ('11111111-1111-1111-1111-111111111111', 'Taylor M.', '+16784396213', 'taylor@example.com');
-insert into addresses (id, customer_id, street, city, zip) values ('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', '482 Maple Ridge Dr', 'Marietta', '30062');
+insert into addresses (id, customer_id, street, city, zip) values ('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', '482 Maple Ridge Dr', 'Evanston', '60201');
 insert into pros (id, name, mobile, service_types) values ('33333333-3333-3333-3333-333333333333', 'Pro A', '+14045550123', '{cleaning,pet}');
 
 select pg_temp.expect('bad phone rejected', $q$insert into customers (name, mobile, email) values ('X', '678-439-6213', 'x@example.com')$q$, true);
 select pg_temp.expect('bad email rejected', $q$insert into customers (name, mobile, email) values ('X', '+14045550199', 'not-an-email')$q$, true);
 select pg_temp.expect('duplicate mobile rejected', $q$insert into customers (name, mobile, email) values ('X', '+16784396213', 'y@example.com')$q$, true);
-select pg_temp.expect('bad ZIP rejected', $q$insert into addresses (customer_id, street, city, zip) values ('11111111-1111-1111-1111-111111111111', '1 St', 'Atlanta', '3006')$q$, true);
+select pg_temp.expect('bad ZIP rejected', $q$insert into addresses (customer_id, street, city, zip) values ('11111111-1111-1111-1111-111111111111', '1 St', 'Chicago', '6061')$q$, true);
 
 select pg_temp.expect('standard biweekly clean accepted', $q$insert into plans (id, ref, customer_id, address_id, service, frequency, beds, baths, price_per_visit_cents, "window") values ('44444444-4444-4444-4444-444444444444', 'FH-26-04817', '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'standard', 'biweekly', 3, 2, 16500, 'morning')$q$, false);
 select pg_temp.expect('pet plan accepted', $q$insert into plans (id, ref, customer_id, address_id, service, frequency, dogs, yard_condition, route_day, price_per_visit_cents) values ('55555555-5555-5555-5555-555555555555', 'FH-26-05132', '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'pet', 'weekly', 2, 'weeks', 'tue', 2700)$q$, false);

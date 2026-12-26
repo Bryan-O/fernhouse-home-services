@@ -33,7 +33,7 @@ export function ServiceAreas({ id, note }: { id?: string; note?: boolean }) {
         </ul>
         {note && (
           <p className="body" style={{ margin: 0, color: 'var(--ink-2)' }}>
-            Don’t see your area? Call <a className="link link-plain" href={BRAND.phoneHref}>{BRAND.phone}</a> — we’re expanding across metro Atlanta.
+            Don’t see your area? Call <a className="link link-plain" href={BRAND.phoneHref}>{BRAND.phone}</a> — we’re expanding across the {BRAND.metro} area.
           </p>
         )}
       </div>

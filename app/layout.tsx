@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import { BRAND, SITE_URL } from '@/lib/config';
+import { BRAND, SITE_URL, SERVICES } from '@/lib/config';
 import { Analytics } from '@/components/Analytics';
 import { THEME_KEY } from '@/lib/theme';
 import './globals.css';
@@ -26,7 +26,7 @@ const jakarta = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${BRAND.name} — House Cleaning in ${BRAND.region}`, template: `%s | ${BRAND.name}` },
-  description: `House cleaning and pet waste removal in ${BRAND.areaLine}. Book online.`,
+  description: `House cleaning${SERVICES.petWaste ? ' and pet waste removal' : ''} in ${BRAND.areaLine}. Book online.`,
 };
 
 export const viewport: Viewport = {

@@ -16,7 +16,7 @@ begin
     'idempotency_key', key, 'service', 'standard', 'frequency', freq, 'beds', 3, 'baths', 2,
     'date', dt, 'window', win, 'price_per_visit_cents', 16500, 'first_visit_cents', 16500, 'discount_cents', 3300,
     'customer', jsonb_build_object('name', 'Manage Test', 'mobile', mobile, 'email', 'm@example.com'),
-    'address', jsonb_build_object('street', mobile || ' Elm', 'city', 'Marietta', 'zip', '30062')))->>'plan_id')::uuid;
+    'address', jsonb_build_object('street', mobile || ' Elm', 'city', 'Evanston', 'zip', '60201')))->>'plan_id')::uuid;
   perform confirm_booking(id, jsonb_build_object('payment_intent', 'pi_' || key, 'amount_cents', 13200));
   return id;
 end $$;
@@ -80,7 +80,7 @@ create temp table y as select (start_booking(jsonb_build_object(
   'idempotency_key', '00000000-0000-0000-0000-0000000000c1', 'service', 'pet', 'frequency', 'twice_weekly', 'dogs', 2, 'yard_condition', 'kept',
   'route_day', 'tue', 'date', (select tue from d), 'price_per_visit_cents', 2300, 'first_visit_cents', 2300,
   'customer', jsonb_build_object('name', 'Yard', 'mobile', '+14045550804', 'email', 'y@example.com'),
-  'address', jsonb_build_object('street', '8 Yard St', 'city', 'Decatur', 'zip', '30030')))->>'plan_id')::uuid as id;
+  'address', jsonb_build_object('street', '8 Yard St', 'city', 'Oak Park', 'zip', '60302')))->>'plan_id')::uuid as id;
 select confirm_booking((select id from y), '{}');
 select pg_temp.check('twice weekly yard: Tuesdays and Fridays', (select bool_and(extract(dow from date) in (2, 5)) and count(*) filter (where extract(dow from date) = 5) >= 7 from visits where plan_id = (select id from y)));
 select pg_temp.check('route day change ok', (change_route_day((select id from y), 'thu', (select tue from d) + 9)->>'ok')::boolean);

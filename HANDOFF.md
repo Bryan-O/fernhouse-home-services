@@ -14,11 +14,11 @@ Design rules that must survive the build: no cleaner names, photos or bios; no f
 
 | Item | Decision |
 | --- | --- |
-| Business | Fernhouse — house cleaning and pet waste removal, Atlanta, GA and suburbs |
-| Phone (calls + texts) | (678) 439-6213 |
+| Business | Fernhouse — house cleaning in Chicago, IL and nearby suburbs (moved from Atlanta, GA in December 2026). Pet waste removal is built but off for now (`SERVICES.petWaste` in `lib/config.ts`) |
+| Phone (calls + texts) | (678) 439-6213 — to be replaced with a Chicago-area number |
 | Email | fernhouse.services@gmail.com (customer replies go here) |
 | Domain | fernhouseclean.com (bought on Vercel) |
-| Sales tax | None (Georgia doesn’t tax these services) |
+| Sales tax | None (Illinois generally doesn’t tax residential cleaning; owner to confirm with an accountant) |
 | First-clean offer | 20% off a new customer’s first home clean, once per household |
 | Cancellation | Free until 24 hours before a visit; $50 after |
 | Guarantee | Re-clean (cleaning) or re-scoop (yard) if reported within 24 hours |
@@ -94,7 +94,7 @@ All prices live in `lib/config.ts`; nothing is typed into a page.
 - Add-ons: deodorizer +$12/visit, sanitizing spray +$29. Never flea, tick or pesticide treatment.
 - 5+ dogs or over ½ acre → quote request.
 
-**Service area:** 41 ZIP codes across Atlanta, Marietta, Sandy Springs, Roswell, Alpharetta, Decatur, Brookhaven, Suwanee and Norcross, listed as `SERVICE_ZIPS` in `design/Booking.dc.html`. Pet route days are Monday–Friday.
+**Service area:** 74 ZIP codes: the City of Chicago plus Evanston, Oak Park, Skokie, Cicero, Berwyn, Forest Park, Lincolnwood, Park Ridge, Niles, Morton Grove, Wilmette, Norridge and Evergreen Park, listed as `SERVICE_ZIPS` in `lib/config.ts`. Times run on Chicago (Central) time. (The design files still show the original Atlanta ZIPs and wording; `lib/config.ts` wins.) Pet route days are Monday–Friday.
 
 ## Booking and payment flow
 
@@ -209,7 +209,7 @@ The site only promises “bonded & insured” because every pro’s own coverage
 - [ ] Buy the domain (fernhouseclean.com or another) and set up a domain email for automated mail.
 - [ ] Check that (678) 439-6213 can be used for business texting.
 - [ ] Yard photo for the pet waste page (currently a placeholder).
-- [ ] Georgia attorney review of the Privacy Policy and Terms.
+- [ ] Illinois attorney review of the Privacy Policy and Terms.
 - [ ] Recruit and verify the first pros for each ZIP group before ads run.
 - [ ] Ask an insurance agent whether Fernhouse itself needs a general liability policy.
 - [ ] Text-message registration (checklist above).

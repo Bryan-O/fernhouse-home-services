@@ -14,7 +14,7 @@ create function pg_temp.book(key uuid, mobile text, street text, win text) retur
     'idempotency_key', key, 'service', 'standard', 'frequency', 'biweekly', 'beds', 3, 'baths', 2,
     'date', (select mon from d), 'window', win, 'price_per_visit_cents', 16500, 'first_visit_cents', 16500, 'discount_cents', 3300,
     'customer', jsonb_build_object('name', 'Pay Test', 'mobile', mobile, 'email', 'p@example.com'),
-    'address', jsonb_build_object('street', street, 'city', 'Marietta', 'zip', '30062')))->>'plan_id')::uuid;
+    'address', jsonb_build_object('street', street, 'city', 'Evanston', 'zip', '60201')))->>'plan_id')::uuid;
 $$;
 
 -- Paid within the hold.
@@ -68,7 +68,7 @@ create temp table pet as select (start_booking(jsonb_build_object(
   'idempotency_key', '00000000-0000-0000-0000-0000000000e1', 'service', 'pet', 'frequency', 'weekly', 'dogs', 1, 'yard_condition', 'kept',
   'route_day', 'wed', 'date', local_today() + 3, 'price_per_visit_cents', 2400, 'first_visit_cents', 2400,
   'customer', jsonb_build_object('name', 'Yard', 'mobile', '+14045550605', 'email', 'y@example.com'),
-  'address', jsonb_build_object('street', '5 Yard St', 'city', 'Decatur', 'zip', '30030')))->>'plan_id')::uuid as id;
+  'address', jsonb_build_object('street', '5 Yard St', 'city', 'Oak Park', 'zip', '60302')))->>'plan_id')::uuid as id;
 select pg_temp.check('pet confirm with saved card, no payment', (confirm_booking((select id from pet), '{"stripe_customer_id":"cus_E","payment_method_id":"pm_E","card_brand":"mastercard","card_last4":"4444"}')->>'ok')::boolean
   and not exists (select 1 from payments p join visits v on v.id = p.visit_id where v.plan_id = (select id from pet)));
 

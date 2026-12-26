@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalPage } from '@/components/LegalPage';
-import { AUTOMATIONS, BRAND, LEGAL, OFFER, POLICIES } from '@/lib/config';
+import { AUTOMATIONS, BRAND, LEGAL, OFFER, POLICIES, SERVICES } from '@/lib/config';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const TOC = [
   ['#t-booking', 'Booking and payment'], ['#t-prices', 'Prices'], ['#t-offer', 'First-clean offer'], ['#t-recurring', 'Recurring plans'],
-  ['#t-cancel', 'Cancellations'], ['#t-guarantee', 'Re-clean guarantee'], ['#t-pet', 'Pet waste removal'], ['#t-access', 'Access, safety and pets'],
+  ['#t-cancel', 'Cancellations'], ['#t-guarantee', 'Re-clean guarantee'], ...(SERVICES.petWaste ? [['#t-pet', 'Pet waste removal'] as const] : []), ['#t-access', 'Access, safety and pets'],
   ['#t-damage', 'Damage and claims'], ['#t-solicit', 'Hiring your team directly'], ['#t-legal', 'Liability and law'], ['#t-texts', 'Text messages'],
   ['#t-contact', 'Changes and contact'],
 ] as const;
@@ -51,15 +51,19 @@ export default function TermsPage() {
       <h2 id="t-guarantee">Re-clean guarantee</h2>
       <p>If anything we cleaned isn’t right, tell us within <strong>{G} hours</strong> of your visit — photos help. We’ll send a team back to re-clean those areas, free. If a re-clean doesn’t fix the problem, we’ll work with you on a fair refund.</p>
 
-      <h2 id="t-pet">Pet waste removal</h2>
-      <ul>
-        <li>We visit on your chosen route day and check the whole yard. Waste is bagged and hauled away.</li>
-        <li>Each visit is charged to your card on file after it’s done. If waste has built up, your first visit is an initial yard cleanup, priced by the yard condition you pick when you book; after that you pay the per-visit price.</li>
-        <li><strong>Yard condition:</strong> we rely on the condition you pick. If your yard needs more cleanup than you picked, we’ll contact you before your first visit is charged at the higher rate, and you can cancel instead without a fee.</li>
-        <li>Please give us gate access — a code, a note, or an unlocked gate. If we can’t get in or a dog makes the yard unsafe to enter, we’ll contact you and arrange another time; a missed visit due to no access is charged as a late cancellation.</li>
-        <li><strong>Re-scoop guarantee:</strong> if we missed something, tell us within {G} hours of your visit and we’ll come back free.</li>
-        <li>We don’t offer flea, tick or any pesticide treatments.</li>
-      </ul>
+      {SERVICES.petWaste && (
+        <>
+        <h2 id="t-pet">Pet waste removal</h2>
+        <ul>
+          <li>We visit on your chosen route day and check the whole yard. Waste is bagged and hauled away.</li>
+          <li>Each visit is charged to your card on file after it’s done. If waste has built up, your first visit is an initial yard cleanup, priced by the yard condition you pick when you book; after that you pay the per-visit price.</li>
+          <li><strong>Yard condition:</strong> we rely on the condition you pick. If your yard needs more cleanup than you picked, we’ll contact you before your first visit is charged at the higher rate, and you can cancel instead without a fee.</li>
+          <li>Please give us gate access — a code, a note, or an unlocked gate. If we can’t get in or a dog makes the yard unsafe to enter, we’ll contact you and arrange another time; a missed visit due to no access is charged as a late cancellation.</li>
+          <li><strong>Re-scoop guarantee:</strong> if we missed something, tell us within {G} hours of your visit and we’ll come back free.</li>
+          <li>We don’t offer flea, tick or any pesticide treatments.</li>
+        </ul>
+        </>
+      )}
 
       <h2 id="t-access">Access, safety and pets</h2>
       <ul>

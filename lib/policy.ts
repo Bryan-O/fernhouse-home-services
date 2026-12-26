@@ -4,11 +4,11 @@
 import { ARRIVAL_WINDOWS, POLICIES, TIMEZONE, type ArrivalWindowId } from './config';
 import { addDays, DAY_NAMES, MONTH_NAMES, weekday } from './booking';
 
-/** The UTC instant of an Atlanta wall-clock time (handles daylight saving). */
-export function atlantaTime(iso: string, hour: number, minute = 0): Date {
+/** The UTC instant of a local (business time zone) wall-clock time (handles daylight saving). */
+export function localTime(iso: string, hour: number, minute = 0): Date {
   const [y, m, d] = iso.split('-').map(Number);
   const guess = Date.UTC(y, m - 1, d, hour, minute);
-  // How far Atlanta is behind UTC at that moment.
+  // How far the business time zone is behind UTC at that moment.
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
     .formatToParts(new Date(guess))
     .reduce<Record<string, number>>((acc, p) => (p.type === 'literal' ? acc : { ...acc, [p.type]: Number(p.value) }), {});
@@ -18,7 +18,7 @@ export function atlantaTime(iso: string, hour: number, minute = 0): Date {
 
 const hour12 = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
 
-/** "Mon, Oct 26 at 8 AM" (Atlanta time). */
+/** "Mon, Oct 26 at 8 AM" (local time). */
 export function fmtDeadline(iso: string, hour: number): string {
   const [, m, d] = iso.split('-').map(Number);
   return `${DAY_NAMES[weekday(iso)].slice(0, 3)}, ${MONTH_NAMES[m - 1].slice(0, 3)} ${d} at ${hour12(hour)}`;
@@ -41,7 +41,7 @@ export interface ChangeTerms {
 export function changeTerms(visit: { date: string; window: ArrivalWindowId | null }, now: Date = new Date()): ChangeTerms {
   if (visit.window) {
     const w = ARRIVAL_WINDOWS.find((x) => x.id === visit.window)!;
-    const start = atlantaTime(visit.date, w.startHour);
+    const start = localTime(visit.date, w.startHour);
     const deadline = new Date(start.getTime() - POLICIES.freeChangeHours * 3600_000);
     const free = now < deadline;
     const deadlineDay = addDays(visit.date, -Math.floor(POLICIES.freeChangeHours / 24));
@@ -55,14 +55,14 @@ export function changeTerms(visit: { date: string; window: ArrivalWindowId | nul
     };
   }
   const cutoffDay = addDays(visit.date, -1);
-  const deadline = atlantaTime(cutoffDay, POLICIES.petChangeCutoffHour);
+  const deadline = localTime(cutoffDay, POLICIES.petChangeCutoffHour);
   return {
     allowed: now < deadline,
     free: true,
     feeCents: 0,
     deadline,
     deadlineLabel: fmtDeadline(cutoffDay, POLICIES.petChangeCutoffHour),
-    hoursUntil: Math.max(0, Math.round((atlantaTime(visit.date, 0).getTime() - now.getTime()) / 3600_000)),
+    hoursUntil: Math.max(0, Math.round((localTime(visit.date, 0).getTime() - now.getTime()) / 3600_000)),
   };
 }
 

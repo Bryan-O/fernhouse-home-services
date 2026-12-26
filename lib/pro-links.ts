@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { createServiceClient } from './supabase/admin';
-import { atlantaTime } from './policy';
+import { localTime } from './policy';
 import { addDays } from './booking';
 import { LINKS } from './config';
 
@@ -15,7 +15,7 @@ const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 /** A job or route link lasts until 24 hours after the visit day ends; a documents link 14 days. */
 function expiry(kind: ProLinkKind, date: string | null): string {
   if (kind === 'docs') return new Date(Date.now() + LINKS.proDocsLinkDays * 86400_000).toISOString();
-  return atlantaTime(addDays(date!, 1 + Math.ceil(LINKS.jobLinkHoursAfterVisit / 24)), 0).toISOString();
+  return localTime(addDays(date!, 1 + Math.ceil(LINKS.jobLinkHoursAfterVisit / 24)), 0).toISOString();
 }
 
 export async function createProLink(kind: ProLinkKind, proId: string, o: { visitId?: string; date?: string } = {}): Promise<string> {

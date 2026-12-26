@@ -6,7 +6,7 @@ create function pg_temp.check(label text, cond boolean) returns void language sq
   insert into results values (coalesce(cond, false), label);
 $$;
 
--- Next Monday and Friday at least one day out, in Atlanta time.
+-- Next Monday and Friday at least one day out, in Chicago time.
 create temp table d as
 select (select x::date from generate_series(local_today() + 1, local_today() + 7, interval '1 day') x where extract(isodow from x) = 1) as mon,
        (select x::date from generate_series(local_today() + 1, local_today() + 7, interval '1 day') x where extract(isodow from x) = 7) as sun;
@@ -18,7 +18,7 @@ returns jsonb language sql as $$
     'date', dt, 'window', win, 'price_per_visit_cents', 16500, 'first_visit_cents', 16500,
     'discount_cents', discount, 'accept_full_price', accept,
     'customer', jsonb_build_object('name', 'Test Customer', 'mobile', mobile, 'email', 't@example.com'),
-    'address', jsonb_build_object('street', street, 'city', 'Marietta', 'zip', '30062'),
+    'address', jsonb_build_object('street', street, 'city', 'Evanston', 'zip', '60201'),
     'consents', jsonb_build_array(jsonb_build_object('kind', 'booking', 'version', 'booking-v1', 'text', 'By giving your mobile number…')),
     'utm', jsonb_build_object('utm_source', 'facebook', 'fbclid', 'abc')));
 $$;
@@ -29,7 +29,7 @@ returns jsonb language sql as $$
     'idempotency_key', key, 'service', 'pet', 'frequency', 'weekly', 'dogs', 2, 'yard_condition', 'weeks',
     'route_day', rd, 'date', local_today() + 3, 'price_per_visit_cents', 2700, 'first_visit_cents', 3900,
     'customer', jsonb_build_object('name', 'Yard Customer', 'mobile', mobile, 'email', 'y@example.com'),
-    'address', jsonb_build_object('street', '9 Oak St', 'city', 'Decatur', 'zip', '30030', 'gate_code', 'enc:xyz'),
+    'address', jsonb_build_object('street', '9 Oak St', 'city', 'Oak Park', 'zip', '60302', 'gate_code', 'enc:xyz'),
     'dog_names', 'Biscuit', 'dogs_friendly', true));
 $$;
 

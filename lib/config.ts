@@ -12,15 +12,23 @@ export const BRAND = {
   email: 'fernhouse.services@gmail.com', // customer replies go here
   domain: 'fernhouseclean.com',
   sendFrom: 'bookings@fernhouseclean.com', // Resend sender; reply-to is `email`
-  region: 'Atlanta, GA',
-  areaLine: 'Atlanta and surrounding suburbs',
+  region: 'Chicago, IL',
+  areaLine: 'Chicago and nearby suburbs',
+  metro: 'Chicago', // "our Chicago network", "Chicago’s easiest way…"
+  state: 'IL', // after the city in addresses: "Evanston, IL 60201"
+  stateName: 'Illinois',
   copyrightYear: 2026,
 } as const;
 
 export const SITE_URL = `https://${BRAND.domain}`;
 
-// Every date and time in the business runs on Atlanta time.
-export const TIMEZONE = 'America/New_York';
+// Every date and time in the business runs on Chicago time (Central). The database's
+// local_today() uses the same zone (migration 20261226000013_chicago_time.sql).
+export const TIMEZONE = 'America/Chicago';
+
+// Which services are offered. Pet waste removal is off while Fernhouse launches in
+// Illinois: its page, booking option and links are hidden; the code stays for later.
+export const SERVICES = { petWaste: false } as const;
 
 // ───────── Home cleaning ─────────
 
@@ -104,7 +112,8 @@ export function popularHome(): HomeSize {
 // Must match the ads exactly. Shown once per page; once per household.
 export const OFFER = { firstCleanPct: 20 } as const;
 
-/** Whole-dollar first-clean discount. No sales tax (Georgia doesn't tax these services). */
+/** Whole-dollar first-clean discount. No sales tax: Illinois generally doesn't tax residential cleaning services.
+ *  TODO (owner): confirm with an accountant for Chicago and each suburb served. */
 export function firstCleanDiscount(price: number): number {
   return Math.round((price * OFFER.firstCleanPct) / 100);
 }
@@ -201,7 +210,7 @@ export const POLICIES = {
   noAccessCountsAsLateCancel: true,
 } as const;
 
-// Terms and Privacy Policy values. TODO (owner): Georgia attorney review before launch.
+// Terms and Privacy Policy values. TODO (owner): Illinois attorney review before launch.
 export const LEGAL = {
   privacyUpdated: 'October 23, 2026', // cookies and analytics section updated for build step 10
   termsUpdated: 'October 21, 2026',
@@ -209,7 +218,7 @@ export const LEGAL = {
   directHireFee: 1000,
   directHireMonths: 12,
   minAge: 13,
-  governingState: 'Georgia',
+  governingState: 'Illinois',
 } as const;
 
 export const CANCELLATION_POLICY =
@@ -226,26 +235,39 @@ export const PAYMENT_TIMING = {
 // ───────── Service area ─────────
 
 export const SERVICE_AREAS = [
-  'Atlanta', 'Marietta', 'Sandy Springs', 'Roswell', 'Alpharetta',
-  'Decatur', 'Brookhaven', 'Suwanee', 'Norcross',
+  'Chicago', 'Evanston', 'Oak Park', 'Skokie', 'Cicero', 'Berwyn', 'Forest Park',
+  'Lincolnwood', 'Park Ridge', 'Niles', 'Morton Grove', 'Wilmette', 'Norridge', 'Evergreen Park',
 ] as const;
 
 export type ServiceArea = (typeof SERVICE_AREAS)[number];
 
-// TODO (owner): confirm ZIP coverage. Starter list of 41 ZIPs for the nine service-area cities.
+// TODO (owner): confirm ZIP coverage. Starter list: the residential City of Chicago ZIPs
+// (56) and 18 ZIPs for 13 nearby suburbs. Border ZIPs shared with another town (such as 60707,
+// Chicago/Elmwood Park) are left out until there are pros nearby.
 export const SERVICE_ZIPS: Readonly<Record<string, ServiceArea>> = {
-  '30303': 'Atlanta', '30305': 'Atlanta', '30306': 'Atlanta', '30307': 'Atlanta', '30308': 'Atlanta',
-  '30309': 'Atlanta', '30310': 'Atlanta', '30312': 'Atlanta', '30313': 'Atlanta', '30314': 'Atlanta',
-  '30315': 'Atlanta', '30316': 'Atlanta', '30317': 'Atlanta', '30318': 'Atlanta', '30324': 'Atlanta',
-  '30326': 'Atlanta', '30327': 'Atlanta', '30342': 'Atlanta', '30363': 'Atlanta',
-  '30060': 'Marietta', '30062': 'Marietta', '30064': 'Marietta', '30066': 'Marietta', '30067': 'Marietta', '30068': 'Marietta',
-  '30328': 'Sandy Springs', '30350': 'Sandy Springs',
-  '30075': 'Roswell', '30076': 'Roswell',
-  '30004': 'Alpharetta', '30005': 'Alpharetta', '30009': 'Alpharetta', '30022': 'Alpharetta',
-  '30030': 'Decatur', '30032': 'Decatur', '30033': 'Decatur',
-  '30319': 'Brookhaven',
-  '30024': 'Suwanee',
-  '30071': 'Norcross', '30092': 'Norcross', '30093': 'Norcross',
+  '60601': 'Chicago', '60602': 'Chicago', '60603': 'Chicago', '60604': 'Chicago', '60605': 'Chicago', '60606': 'Chicago',
+  '60607': 'Chicago', '60608': 'Chicago', '60609': 'Chicago', '60610': 'Chicago', '60611': 'Chicago', '60612': 'Chicago',
+  '60613': 'Chicago', '60614': 'Chicago', '60615': 'Chicago', '60616': 'Chicago', '60617': 'Chicago', '60618': 'Chicago',
+  '60619': 'Chicago', '60620': 'Chicago', '60621': 'Chicago', '60622': 'Chicago', '60623': 'Chicago', '60624': 'Chicago',
+  '60625': 'Chicago', '60626': 'Chicago', '60628': 'Chicago', '60629': 'Chicago', '60630': 'Chicago', '60631': 'Chicago',
+  '60632': 'Chicago', '60633': 'Chicago', '60634': 'Chicago', '60636': 'Chicago', '60637': 'Chicago', '60638': 'Chicago',
+  '60639': 'Chicago', '60640': 'Chicago', '60641': 'Chicago', '60642': 'Chicago', '60643': 'Chicago', '60644': 'Chicago',
+  '60645': 'Chicago', '60646': 'Chicago', '60647': 'Chicago', '60649': 'Chicago', '60651': 'Chicago', '60652': 'Chicago',
+  '60653': 'Chicago', '60654': 'Chicago', '60655': 'Chicago', '60656': 'Chicago', '60657': 'Chicago', '60659': 'Chicago',
+  '60660': 'Chicago', '60661': 'Chicago',
+  '60201': 'Evanston', '60202': 'Evanston', '60203': 'Evanston',
+  '60301': 'Oak Park', '60302': 'Oak Park', '60304': 'Oak Park',
+  '60076': 'Skokie', '60077': 'Skokie',
+  '60804': 'Cicero',
+  '60402': 'Berwyn',
+  '60130': 'Forest Park',
+  '60712': 'Lincolnwood',
+  '60068': 'Park Ridge',
+  '60714': 'Niles',
+  '60053': 'Morton Grove',
+  '60091': 'Wilmette',
+  '60706': 'Norridge',
+  '60805': 'Evergreen Park',
 };
 
 /** The city for a served ZIP, or null when it's outside the area (→ waitlist). */
@@ -257,7 +279,7 @@ export function cityForZip(zip: string): ServiceArea | null {
 
 export type ArrivalWindowId = 'morning' | 'midday' | 'afternoon';
 
-// startHour/endHour are Atlanta time; the 24-hour change rule counts from startHour.
+// startHour/endHour are local (Chicago) time; the 24-hour change rule counts from startHour.
 export const ARRIVAL_WINDOWS: readonly { id: ArrivalWindowId; label: string; time: string; short: string; spoken: string; startHour: number; endHour: number }[] = [
   { id: 'morning', label: 'Morning', time: '8–11 am', short: '8–11 AM', spoken: 'between 8 and 11 am', startHour: 8, endHour: 11 },
   { id: 'midday', label: 'Midday', time: '11 am–2 pm', short: '11 AM–2 PM', spoken: 'between 11 am and 2 pm', startHour: 11, endHour: 14 },

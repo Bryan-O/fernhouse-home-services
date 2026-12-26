@@ -207,7 +207,7 @@ export function CleanStep2({ d, set, av, e, clean, monthOffset, onMonth, waitlis
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <AddressFields d={d} set={set} av={av} e={e} prefix="" />
-            {city && <p className="help">{city}, GA {d.zip}</p>}
+            {city && <p className="help">{city}, {BRAND.state} {d.zip}</p>}
           </div>
 
           <div className="bk-actions">
@@ -230,7 +230,7 @@ export function Waitlist({ zip, phone, onPhone, joined, error, busy, onJoin, onC
         <Pin stroke="var(--warning)" style={{ flex: 'none' }} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <h3 className="display" style={{ fontSize: 18, lineHeight: '24px' }}>We don’t cover {zip} yet — join the waitlist</h3>
-          <p className="small" style={{ margin: 0, color: 'var(--ink-2)' }}>We’re expanding across metro Atlanta. Leave your mobile number and we’ll text you the day we start cleaning in your area.</p>
+          <p className="small" style={{ margin: 0, color: 'var(--ink-2)' }}>We’re expanding across the {BRAND.metro} area. Leave your mobile number and we’ll text you the day we start cleaning in your area.</p>
         </div>
       </div>
       {joined ? (
@@ -426,7 +426,7 @@ export function CleanStep4({ d, clean, agree, onAgree, agreeError, submitting, n
         <ReviewRow label="When & where" edit={<button type="button" className="linkbtn small rv-edit" onClick={onEdit2}>Edit</button>}>
           <span style={{ fontWeight: 600 }}>{d.date ? fmtLong(d.date) : ''}</span>
           <span className="small" style={reviewLine}>{w ? `Arrival ${w.spoken}` : ''}</span>
-          <span className="small" style={reviewLine}>{d.address.trim()}{d.unit.trim() ? `, ${d.unit.trim()}` : ''}, {city}, GA {d.zip}</span>
+          <span className="small" style={reviewLine}>{d.address.trim()}{d.unit.trim() ? `, ${d.unit.trim()}` : ''}, {city}, {BRAND.state} {d.zip}</span>
         </ReviewRow>
         <ReviewRow label="Your details" edit={<button type="button" className="linkbtn small rv-edit" onClick={onEdit3}>Edit</button>}>
           <span style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{d.name.trim()}</span>
@@ -477,7 +477,7 @@ export function PetStep4({ d, av, pet, agree, onAgree, agreeError, submitting, n
         <ReviewRow label="Route day & access" edit={<button type="button" className="linkbtn small rv-edit" onClick={onEdit2}>Edit</button>}>
           <span style={{ fontWeight: 600 }}>{d.routeDay ? routeLong(d.pet, d.routeDay) : ''}</span>
           <span className="small" style={reviewLine}>{d.routeDay ? `First visit: ${fmtLong(firstRouteDate(d.routeDay, av.today))}.` : ''}</span>
-          <span className="small" style={reviewLine}>{d.address.trim()}{d.unit.trim() ? `, ${d.unit.trim()}` : ''}, {city}, GA {d.zip}</span>
+          <span className="small" style={reviewLine}>{d.address.trim()}{d.unit.trim() ? `, ${d.unit.trim()}` : ''}, {city}, {BRAND.state} {d.zip}</span>
           <span className="small" style={reviewLine}>Gate: {d.gate.trim() || 'None given'}</span>
         </ReviewRow>
         <ReviewRow label="Your details" edit={<button type="button" className="linkbtn small rv-edit" onClick={onEdit3}>Edit</button>}>

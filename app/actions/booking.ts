@@ -18,7 +18,7 @@ import {
   PET_WASTE_PRICING,
   ROUTE_DAYS,
   type ArrivalWindowId,
-  type RouteDayId,
+  type RouteDayId, SERVICES
 } from '@/lib/config';
 import {
   addDays,
@@ -128,6 +128,7 @@ export async function startBooking(input: StartBookingInput): Promise<StartBooki
   if (d.smsPromo) consents.push({ kind: 'marketing', version: CONSENT.marketing.version, text: CONSENT.marketing.text });
 
   let service: Record<string, unknown>;
+  if (d.svc === 'pet' && !SERVICES.petWaste) return { ok: false, reason: 'invalid' };
   if (d.svc === 'pet') {
     const q = quotePet(d.pet);
     if (!q || !d.routeDay) return { ok: false, reason: 'invalid' };
@@ -264,7 +265,7 @@ export async function joinWaitlist(phone: string, zip: string): Promise<LeadResu
 export async function requestQuote(input: { phone: string; dogs: number; overHalfAcre: boolean; utm?: StartBookingInput['utm'] }): Promise<LeadResult> {
   const mobile = toE164(input.phone);
   const dogs = Math.trunc(Number(input.dogs));
-  if (!mobile || !(dogs >= 1 && dogs <= 50)) return { ok: false, reason: 'invalid' };
+  if (!mobile || !(dogs >= 1 && dogs <= 50) || !SERVICES.petWaste) return { ok: false, reason: 'invalid' };
   if (!supabaseConfigured()) return { ok: false, reason: 'not_connected' };
   const db = createServiceClient();
   const meta = await requestMeta();

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, ChevronDown, Redo, Shield } from '../Icons';
-import { ARRIVAL_WINDOWS, cityForZip, CLEAN_SERVICE_LABEL, dogsText, OFFER, PET_FREQ_LABEL, POLICIES } from '@/lib/config';
+import { ARRIVAL_WINDOWS, cityForZip, CLEAN_SERVICE_LABEL, dogsText, OFFER, PET_FREQ_LABEL, POLICIES, BRAND } from '@/lib/config';
 import { fmtShort, routeShort, type BookingDraft, type CleanQuote, type PetQuote } from '@/lib/booking';
 
 export interface SummaryProps {
@@ -22,7 +22,7 @@ function whenShort({ d, dateOk }: SummaryProps) {
 function whereShort(d: BookingDraft) {
   if (d.address.trim()) return d.address.trim();
   const city = cityForZip(d.zip);
-  return city ? `${city}, GA` : '—';
+  return city ? `${city}, ${BRAND.state}` : '—';
 }
 
 const discountLabel = `First clean −${OFFER.firstCleanPct}%`;

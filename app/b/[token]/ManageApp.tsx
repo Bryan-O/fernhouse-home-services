@@ -31,14 +31,14 @@ import {
   windowsLeft,
   type Availability,
 } from '@/lib/booking';
-import { ARRIVAL_WINDOWS, BRAND, OFFER, POLICIES, ROUTE_DAYS, type ArrivalWindowId, type RouteDayId } from '@/lib/config';
+import { ARRIVAL_WINDOWS, BRAND, OFFER, POLICIES, ROUTE_DAYS, type ArrivalWindowId, type RouteDayId, TIMEZONE } from '@/lib/config';
 
 type View = 'overview' | 'reschedule' | 'cancel' | 'cancelled';
 const REASONS = ['Schedule conflict', 'Away from home', 'Feeling unwell', 'Something else'];
 const dollars = (cents: number) => `$${Math.round(cents / 100)}`;
 const winShort = (w: ArrivalWindowId | null) => ARRIVAL_WINDOWS.find((x) => x.id === w)?.short ?? '';
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
-const doneTime = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: TIMEZONE });
+const doneTime = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TIMEZONE });
 
 function Toast({ text }: { text: string }) {
   return (

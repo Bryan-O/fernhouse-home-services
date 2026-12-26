@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { LegalPage } from '@/components/LegalPage';
-import { AUTOMATIONS, BRAND, LEGAL } from '@/lib/config';
+import { AUTOMATIONS, BRAND, LEGAL, SERVICES } from '@/lib/config';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
   const email = <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>;
   return (
     <LegalPage title="Privacy Policy" updated={LEGAL.privacyUpdated} toc={TOC}>
-      <p>This policy explains what information {BRAND.name} collects when you visit our website or book a cleaning, how we use it, and the choices you have. {BRAND.name} provides house cleaning and pet waste removal in Atlanta, Georgia and surrounding suburbs.</p>
+      <p>This policy explains what information {BRAND.name} collects when you visit our website or book a cleaning, how we use it, and the choices you have. {BRAND.name} provides house cleaning{SERVICES.petWaste ? ' and pet waste removal' : ''} in {BRAND.metro}, {BRAND.stateName} and nearby suburbs.</p>
 
       <h2 id="p-collect">Information we collect</h2>
       <h3>Information you give us</h3>

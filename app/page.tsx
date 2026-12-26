@@ -16,12 +16,12 @@ import {
   POLICIES,
   popularHome,
   PRICING,
-  type CleanService,
+  type CleanService, SERVICES as OFFERED
 } from '@/lib/config';
 import { REACH, GATE_PHOTO } from '@/lib/messages';
 
 export const metadata: Metadata = {
-  title: { absolute: `${BRAND.name} — House Cleaning in Atlanta, GA | Book Online in 60 Seconds` },
+  title: { absolute: `${BRAND.name} — House Cleaning in ${BRAND.region} | Book Online in 60 Seconds` },
   description: `Book a vetted, background-checked house cleaner in ${BRAND.areaLine} online in 60 seconds. Clear prices, a re-clean guarantee and no contracts.`,
 };
 
@@ -29,7 +29,7 @@ const G = POLICIES.guaranteeWindow;
 
 const FAQS = [
   ['How do I pay?', 'Secure card payment online when you book — you pay us, never pay your cleaner directly.'],
-  ['Who will clean my home?', 'A vetted, background-checked pro from our Atlanta network — your assigned team. Every pro is screened before their first job and carries their own bonding and liability insurance, which we verify.'],
+  ['Who will clean my home?', `A vetted, background-checked pro from our ${BRAND.metro} network — your assigned team. Every pro is screened before their first job and carries their own bonding and liability insurance, which we verify.`],
   ['What if I’m not happy with the clean?', `Tell us within ${G} and we’ll re-clean the area free. That’s our guarantee.`],
   ['Do I need to be home?', 'No. Most customers give access instructions at booking — a key, a code, or a garage — and come home to a clean house.'],
   ['What about pets and supplies?', 'Pets are welcome — just note them when you book so your team is prepared. Your team brings all supplies and equipment.'],
@@ -41,6 +41,10 @@ const FAQS = [
   ['How do recurring plans work?', 'Pick weekly or biweekly. We book your standing slot, remind you before each visit, and you can pause or cancel anytime from your confirmation link — no contracts, no phone call needed.'],
   ['What is the cancellation policy?', CANCELLATION_POLICY],
 ] as const;
+
+// Yard questions only show while pet waste removal is offered (lib/config.ts SERVICES).
+const PET_FAQ = new Set<string>(['What day does pet waste removal happen?', 'Do I need to be home for pet waste removal?', 'What happens to the dog waste?', 'What if my dogs are in the yard?']);
+const SHOWN_FAQS = OFFERED.petWaste ? FAQS : FAQS.filter(([q]) => !PET_FAQ.has(q));
 
 const SERVICES: { id: CleanService; title: string; lead: string; items: string[]; per: string; Icon: typeof Sparkle }[] = [
   {
@@ -119,7 +123,7 @@ export default function HomePage() {
         <HowSteps
           steps={[
             { icon: <PhoneDevice stroke="var(--accent)" />, title: 'Book online in 60 seconds', body: 'Pick your clean, your home size and your time. Pay securely online.' },
-            { icon: <Shield stroke="var(--accent)" />, title: 'We dispatch your vetted team', body: 'A background-checked pro from our Atlanta network arrives with all supplies.' },
+            { icon: <Shield stroke="var(--accent)" />, title: 'We dispatch your vetted team', body: `A background-checked pro from our ${BRAND.metro} network arrives with all supplies.` },
             { icon: <Redo stroke="var(--gold)" />, title: 'Love it, or we re-clean', body: `If anything isn’t right, tell us within ${G} and we come back and re-clean it, free.` },
           ]}
         />
@@ -171,24 +175,26 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Slim pet waste band — the home page's only pet waste section outside the hero */}
-        <section aria-label="Pet waste removal" style={{ background: 'var(--paper)' }}>
-          <div className="wrap" style={{ paddingBottom: 48 }}>
-            <div className="pet-band">
-              <p className="body" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 360px', minWidth: 0 }}>
-                <span aria-hidden="true" className="icon-tile icon-tile-sm"><Paw size={22} stroke="var(--accent)" /></span>
-                <span><strong>Got a dog?</strong> We keep yards clean too — weekly pet waste removal from ${PET_WASTE_PRICING.weekly1Dog}/visit.</span>
-              </p>
-              <Link className="btn btn-secondary btn-block-m" href="/pet-waste-removal">See pet waste removal</Link>
+        {/* Slim pet waste band — the home page's only pet waste section outside the hero (only while offered) */}
+        {OFFERED.petWaste && (
+          <section aria-label="Pet waste removal" style={{ background: 'var(--paper)' }}>
+            <div className="wrap" style={{ paddingBottom: 48 }}>
+              <div className="pet-band">
+                <p className="body" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 360px', minWidth: 0 }}>
+                  <span aria-hidden="true" className="icon-tile icon-tile-sm"><Paw size={22} stroke="var(--accent)" /></span>
+                  <span><strong>Got a dog?</strong> We keep yards clean too — weekly pet waste removal from ${PET_WASTE_PRICING.weekly1Dog}/visit.</span>
+                </p>
+                <Link className="btn btn-secondary btn-block-m" href="/pet-waste-removal">See pet waste removal</Link>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         <ServiceAreas id="areas" note />
 
         {/* Customer reviews: hidden until real reviews exist — never sample text. */}
 
-        <Faq title="Questions, answered" items={FAQS} />
+        <Faq title="Questions, answered" items={SHOWN_FAQS} />
 
         <FinalCta
           label="Book now"

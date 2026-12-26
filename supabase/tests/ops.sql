@@ -32,7 +32,7 @@ begin
     'route_day', case when svc = 'pet' then 'tue' end, 'date', (select tue from d), 'window', case when svc = 'pet' then null else 'morning' end,
     'price_per_visit_cents', case when svc = 'pet' then 2700 else 16500 end, 'first_visit_cents', case when svc = 'pet' then 3900 else 16500 end, 'discount_cents', 0,
     'customer', jsonb_build_object('name', 'Ops Test', 'mobile', mobile, 'email', 'o@example.com'),
-    'address', jsonb_build_object('street', mobile || ' Ops St', 'city', 'Marietta', 'zip', '30062')))->>'plan_id')::uuid;
+    'address', jsonb_build_object('street', mobile || ' Ops St', 'city', 'Evanston', 'zip', '60201')))->>'plan_id')::uuid;
   perform confirm_booking(id, jsonb_build_object('payment_intent', 'pi_' || id, 'amount_cents', 16500, 'stripe_customer_id', 'cus_' || left(id::text, 8), 'payment_method_id', 'pm_x'));
   return id;
 end $$;

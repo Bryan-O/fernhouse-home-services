@@ -5,7 +5,7 @@ import { Check } from '../Icons';
 import { SummaryBar, SummarySide } from './Summary';
 import { CleanStep2, CleanStep3, CleanStep4, PetStep2, PetStep3, PetStep4, Waitlist } from './Steps';
 import { ErrIcon } from './parts';
-import { BOOKING, BRAND, PET_WASTE_PRICING, PRICING, TRACKING } from '@/lib/config';
+import { BOOKING, BRAND, PET_WASTE_PRICING, PRICING, TRACKING, SERVICES } from '@/lib/config';
 import { readAttribution } from '@/lib/attribution';
 import { trackEvent } from '@/lib/analytics';
 import { DEFAULT_CLEAN, DEFAULT_PET_STEP1, readClean, readPet } from '@/lib/booking-store';
@@ -102,6 +102,7 @@ export function BookingFlow() {
       if (window.localStorage.getItem('booking-service') === 'pet') svc = 'pet';
     } catch {}
     if (params.get('service') === 'pet-waste') svc = 'pet';
+    if (!SERVICES.petWaste) svc = 'clean';
     const saved = readDraft();
     const { hold: savedHold, ...savedFields } = saved ?? {};
     setD((prev) => ({
