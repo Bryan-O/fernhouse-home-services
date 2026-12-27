@@ -14,6 +14,7 @@ export function SiteFooter({ variant }: { variant: Variant }) {
           <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 20px' }}>
             <Link href="/privacy" className="tap-link" style={{ color: 'var(--muted)' }}>Privacy Policy</Link>
             <Link href="/terms" className="tap-link" style={{ color: 'var(--muted)' }}>Terms</Link>
+            <Link href="/work-with-us" className="tap-link" style={{ color: 'var(--muted)' }}>Work with us</Link>
             <ThemeToggle />
           </span>
         </div>
@@ -23,7 +24,7 @@ export function SiteFooter({ variant }: { variant: Variant }) {
 
   const links: [string, string][] =
     variant === 'legal'
-      ? [['/#services', 'Services'], ['/#pricing', 'Pricing'], ['/#faq', 'FAQ'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms']]
+      ? [['/#services', 'Services'], ['/#pricing', 'Pricing'], ['/#faq', 'FAQ'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms'], ['/work-with-us', 'Work with us']]
       : [
           [variant === 'home' ? '#services' : '/#services', 'Home Cleaning'],
           ...(SERVICES.petWaste ? [[variant === 'pet' ? '#top' : '/pet-waste-removal', 'Pet Waste Removal'] as [string, string]] : []),
@@ -32,6 +33,7 @@ export function SiteFooter({ variant }: { variant: Variant }) {
           ['/privacy', 'Privacy Policy'],
           ['/terms', 'Terms'],
           ['/manage', 'Manage booking'],
+          ['/work-with-us', 'Work with us'],
         ];
 
   return (
